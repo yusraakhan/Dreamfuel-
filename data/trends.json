@@ -1,0 +1,138 @@
+{
+  "_readme": "Hand-curated skill-area notes that get fed into the AI prompt so advice is grounded. These are QUALITATIVE starting points, not statistics. Member 3: verify and update each area using the sources in 'verify_at' (Google Trends, news, YouTube/Instagram niche searches) and change 'last_reviewed'. Add more areas by copying one block.",
+  "last_reviewed": "2026-12-09",
+  "areas": [
+    {
+      "id": "design",
+      "name": "Graphic and UI Design",
+      "keywords": ["design", "drawing", "illustration", "graphic", "art", "sketch", "canva", "figma", "logo", "poster"],
+      "demand": "high",
+      "growth_signals": ["Small businesses and creators constantly need logos, thumbnails, social posts and menus", "Template and asset marketplaces keep growing"],
+      "monetization": ["Freelance gigs (logos, posts, thumbnails)", "Selling templates or digital packs", "Print-on-demand products", "Custom portraits and commissions"],
+      "platforms": ["Instagram", "Behance", "Fiverr", "Etsy", "Gumroad"],
+      "typical_start_cost_inr": "0 - 3000",
+      "risks": ["Very crowded at the low end", "AI image tools lower prices for generic work, so a personal style matters"],
+      "verify_at": ["trends.google.com", "Fiverr and Etsy search results for your niche"]
+    },
+    {
+      "id": "video",
+      "name": "Video Editing and Short-form Content",
+      "keywords": ["video", "editing", "reels", "shorts", "youtube", "filmmaking", "animation", "vlog", "capcut"],
+      "demand": "high",
+      "growth_signals": ["Short-form video is a main way brands and creators reach people", "Creators outsource editing to save time"],
+      "monetization": ["Editing services for creators and small brands", "Own channel with ads, brand deals and affiliate links", "Templates, presets and courses"],
+      "platforms": ["YouTube", "Instagram", "LinkedIn", "Upwork", "Discord communities for creators"],
+      "typical_start_cost_inr": "0 - 5000",
+      "risks": ["Needs a decent phone or laptop", "Channel growth is slow and uncertain, so editing services pay faster than ad revenue"],
+      "verify_at": ["YouTube search suggestions", "trends.google.com"]
+    },
+    {
+      "id": "coding",
+      "name": "Coding, Web and App Development",
+      "keywords": ["coding", "programming", "web", "website", "app", "developer", "python", "javascript", "software", "automation", "game"],
+      "demand": "high",
+      "growth_signals": ["Local shops, coaches and creators still need simple websites and booking pages", "AI tools speed up building, so one person can ship more"],
+      "monetization": ["Websites for local businesses", "Small tools or apps with a subscription", "Freelance bug fixing and automation", "Teaching beginners"],
+      "platforms": ["GitHub", "LinkedIn", "Upwork", "Local business WhatsApp groups", "Product Hunt"],
+      "typical_start_cost_inr": "0 - 2000",
+      "risks": ["Needs real skill and a portfolio", "Clients expect reliability, so start with small paid projects"],
+      "verify_at": ["GitHub trending", "Stack Overflow developer survey", "trends.google.com"]
+    },
+    {
+      "id": "content",
+      "name": "Content Creation and Social Media Management",
+      "keywords": ["content", "creator", "social media", "instagram", "blog", "writing", "copywriting", "influencer", "podcast", "storytelling"],
+      "demand": "high",
+      "growth_signals": ["Small businesses need someone to manage posts", "Niche audiences beat broad ones"],
+      "monetization": ["Managing social pages for local businesses", "Sponsorships and affiliate links", "Newsletter or paid community", "Copywriting"],
+      "platforms": ["Instagram", "YouTube", "LinkedIn", "X", "Substack"],
+      "typical_start_cost_inr": "0 - 2000",
+      "risks": ["Audience building takes months", "Platform algorithm changes"],
+      "verify_at": ["trends.google.com", "Creator newsletters and platform announcements"]
+    },
+    {
+      "id": "crafts",
+      "name": "Handmade Crafts and Products",
+      "keywords": ["craft", "handmade", "jewellery", "jewelry", "crochet", "knitting", "candle", "resin", "painting", "pottery", "diy", "gifting", "stationery"],
+      "demand": "medium",
+      "growth_signals": ["Personalised gifting and festival or wedding gifting stay popular", "Buyers pay more for unique, story-driven items"],
+      "monetization": ["Selling on Instagram and WhatsApp", "Etsy or local marketplaces", "Custom orders", "Workshops and DIY kits"],
+      "platforms": ["Instagram", "WhatsApp Business", "Etsy", "Local weekend markets and school fairs"],
+      "typical_start_cost_inr": "2000 - 15000",
+      "risks": ["Needs inventory money and shipping", "Time per item limits earnings, so price for your hours"],
+      "verify_at": ["Instagram hashtag search", "Etsy search for your craft"]
+    },
+    {
+      "id": "tutoring",
+      "name": "Tutoring and Teaching",
+      "keywords": ["tutor", "teaching", "teach", "maths", "math", "science", "language", "english", "coaching", "education", "exam", "study", "music lessons"],
+      "demand": "high",
+      "growth_signals": ["Students want affordable help close to their own level", "Language and exam-skill coaching keeps steady demand"],
+      "monetization": ["1-to-1 or small-group classes", "Recorded mini-courses", "Notes and worksheet packs"],
+      "platforms": ["WhatsApp groups", "Google Meet or Zoom", "YouTube", "Local school and neighbourhood groups"],
+      "typical_start_cost_inr": "0 - 1000",
+      "risks": ["Teens under 18 need parental involvement and safe online practices", "Quality and trust matter more than price"],
+      "verify_at": ["Local demand: ask parents and school groups", "trends.google.com"]
+    },
+    {
+      "id": "photography",
+      "name": "Photography and Photo Editing",
+      "keywords": ["photo", "photography", "camera", "lightroom", "editing photos", "portrait", "product photography", "wedding"],
+      "demand": "medium",
+      "growth_signals": ["Small online sellers need product photos", "Events and personal branding shoots"],
+      "monetization": ["Product photography for small sellers", "Event and portrait shoots", "Presets", "Stock photo sites"],
+      "platforms": ["Instagram", "Pexels and Unsplash for portfolio", "Local seller groups"],
+      "typical_start_cost_inr": "0 - 10000",
+      "risks": ["Equipment cost can grow fast, so start with a phone", "Get written permission when photographing people"],
+      "verify_at": ["Instagram local seller pages", "trends.google.com"]
+    },
+    {
+      "id": "music",
+      "name": "Music, Audio and Performance",
+      "keywords": ["music", "singing", "guitar", "piano", "beats", "producer", "dj", "audio", "podcast editing", "instrument", "dance"],
+      "demand": "medium",
+      "growth_signals": ["Creators need background music, voiceovers and audio editing", "Teaching an instrument has steady demand"],
+      "monetization": ["Music lessons", "Voiceovers and audio editing", "Performing at local events", "Streaming and sample packs"],
+      "platforms": ["YouTube", "Instagram", "Spotify and SoundCloud", "Local event organisers"],
+      "typical_start_cost_inr": "0 - 8000",
+      "risks": ["Streaming income is very small at first", "Lessons and services earn sooner than releases", "Do not use copyrighted tracks in your content"],
+      "verify_at": ["YouTube and Spotify niche searches", "trends.google.com"]
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness, Sports and Wellness",
+      "keywords": ["fitness", "gym", "yoga", "sports", "workout", "running", "cricket", "football", "nutrition", "wellness", "coach"],
+      "demand": "medium",
+      "growth_signals": ["Interest in home workouts, yoga and healthy habits continues", "Coaching for beginners and kids"],
+      "monetization": ["Group classes or coaching (with proper certification where needed)", "Fitness content and community", "Workout plan templates"],
+      "platforms": ["Instagram", "YouTube", "WhatsApp groups", "Local parks and societies"],
+      "typical_start_cost_inr": "0 - 5000",
+      "risks": ["Never give medical or diet-treatment advice without qualification", "Injury and liability concerns, so keep to general guidance", "Under-18s need adult supervision"],
+      "verify_at": ["trends.google.com", "Local society and gym demand"]
+    },
+    {
+      "id": "cooking",
+      "name": "Cooking, Baking and Food",
+      "keywords": ["cooking", "baking", "food", "cake", "chef", "recipe", "snacks", "homemade", "cafe", "beverage"],
+      "demand": "high",
+      "growth_signals": ["Homemade and small-batch food sells well through personal networks", "Festival and birthday ordering", "Recipe content does well on video platforms"],
+      "monetization": ["Pre-order homemade items", "Tiffin or snack boxes", "Baking workshops", "Recipe content and brand collaborations"],
+      "platforms": ["WhatsApp Business", "Instagram", "Society and neighbourhood groups", "YouTube"],
+      "typical_start_cost_inr": "2000 - 20000",
+      "risks": ["Food selling in India needs FSSAI registration or licence depending on scale, so check current rules", "Hygiene and allergy safety are essential", "Minors need an adult as the legal seller"],
+      "verify_at": ["fssai.gov.in", "Local demand in your society or area"]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming, Esports and Streaming",
+      "keywords": ["gaming", "esports", "stream", "streamer", "game", "minecraft", "valorant", "bgmi", "discord"],
+      "demand": "medium",
+      "growth_signals": ["Large young audience", "Community and coaching around specific games", "Game-related video content"],
+      "monetization": ["Streaming and content", "Coaching other players", "Running tournaments or communities", "Editing and thumbnails for gaming creators"],
+      "platforms": ["YouTube", "Twitch", "Discord", "Instagram"],
+      "typical_start_cost_inr": "0 - 5000",
+      "risks": ["Very few people earn well from playing alone, so combine with editing, coaching or community", "Watch screen time and study balance", "Check platform age rules for monetisation"],
+      "verify_at": ["YouTube Gaming trends", "trends.google.com"]
+    }
+  ]
+}

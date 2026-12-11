@@ -1,0 +1,172 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #EAE2F0;
+  --foreground: #17141A;
+
+  --maroon: #641E35;
+  --maroon-dark: #4D172A;
+  --lavender: #DCD2EA;
+  --lavender-light: #F1ECF6;
+
+  --border: #D8CBDD;
+  --muted: #716A75;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  overflow-x: clip;
+
+  background:
+    radial-gradient(
+      ellipse at 10% 5%,
+      rgba(100, 30, 53, 0.10),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 90% 85%,
+      rgba(180, 155, 205, 0.22),
+      transparent 40%
+    ),
+    #EAE2F0;
+
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cards */
+.card {
+  @apply rounded-2xl p-5 shadow-sm;
+  background: white;
+  border: 1px solid var(--border);
+}
+
+/* Main buttons */
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
+  background: var(--maroon);
+}
+
+.btn-primary:hover {
+  background: var(--maroon-dark);
+}
+
+/* Secondary buttons */
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold transition;
+  background: var(--lavender-light);
+  color: var(--maroon);
+  border: 1px solid var(--lavender);
+}
+
+.btn-secondary:hover {
+  background: var(--lavender);
+}
+
+/* Input fields */
+.input {
+  @apply w-full rounded-xl px-4 py-3 outline-none;
+  background: white;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.input:focus {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px var(--lavender);
+}
+
+/* Form labels */
+.label {
+  @apply mb-1 block text-sm font-semibold;
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--lavender);
+  color: var(--maroon);
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    max-width: 100%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+  }
+
+  .card {
+    border-radius: 1rem;
+    padding: 0.875rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .input {
+    min-width: 0;
+  }
+}
