@@ -6,6 +6,8 @@ import { Suspense, useEffect, useState } from "react";
 import RoadmapView from "@/components/RoadmapView";
 import MentorChat from "@/components/MentorChat";
 import { getProgress, getRoadmap, setStepDone } from "@/lib/storage";
+import { awardStepXp, BADGES } from "@/lib/gamification";
+import { supabase } from "@/lib/supabase";
 import type { SavedRoadmap } from "@/lib/types";
 
 function RoadmapContent() {
@@ -13,6 +15,7 @@ function RoadmapContent() {
   const [saved, setSaved] = useState<SavedRoadmap | null>(null);
   const [done, setDone] = useState<number[]>([]);
   const [state, setState] = useState<"loading" | "found" | "missing">("loading");
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return setState("missing");
@@ -27,8 +30,28 @@ function RoadmapContent() {
 
   async function toggle(index: number, value: boolean) {
     if (!saved) return;
-    setDone((d) => (value ? [...new Set([...d, index])] : d.filter((x) => x !== index)));
+    const nextDone = value ? [...new Set([...done, index])] : done.filter((x) => x !== index);
+    setDone(nextDone);
     await setStepDone(saved.id, index, value);
+
+    if (value && supabase) {
+      const { data } = await supabase.auth.getUser();
+      const userId = data.user?.id;
+      if (userId) {
+        const totalSteps = saved.result.action_roadmap.length;
+        const allDone = totalSteps > 0 && nextDone.length === totalSteps;
+        const res = await awardStepXp(userId, `${saved.id}:${index}`, allDone);
+        if (res.awarded > 0) {
+          const badgeNames = res.newBadges
+            .map((k) => `${BADGES[k]?.icon ?? ""} ${BADGES[k]?.name ?? k}`)
+            .join(", ");
+          setToast(
+            `+${res.awarded} XP! (${res.streak}-day streak)${badgeNames ? ` · New Badge: ${badgeNames}` : ""}`
+          );
+          setTimeout(() => setToast(null), 4000);
+        }
+      }
+    }
   }
 
   if (state === "loading") return <p className="py-20 text-center text-slate-500">Loading your roadmap...</p>;
@@ -45,6 +68,11 @@ function RoadmapContent() {
 
   return (
     <div className="space-y-5">
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-indigo-950 px-5 py-3 text-sm font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold">{saved.input.name}&apos;s roadmap</h1>

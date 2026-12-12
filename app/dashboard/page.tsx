@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { deleteRoadmap, getProgress, isLoggedIn, listRoadmaps, syncLocalToAccount } from "@/lib/storage";
 import { levelFor } from "@/lib/levels";
+import { supabase } from "@/lib/supabase";
+import ProgressCard from "@/components/ProgressCard";
 import type { SavedRoadmap } from "@/lib/types";
 
 type Row = SavedRoadmap & { percent: number };
@@ -11,6 +13,7 @@ type Row = SavedRoadmap & { percent: number };
 export default function Dashboard() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loggedIn, setLoggedIn] = useState(true);
+  const [userId, setUserId] = useState<string | undefined>(undefined);
   const [note, setNote] = useState("");
 
   async function load() {
@@ -28,7 +31,12 @@ export default function Dashboard() {
     (async () => {
       const n = await syncLocalToAccount();
       if (n > 0) setNote(`${n} roadmap(s) saved to your account.`);
-      setLoggedIn(await isLoggedIn());
+      const ok = await isLoggedIn();
+      setLoggedIn(ok);
+      if (ok && supabase) {
+        const { data } = await supabase.auth.getUser();
+        setUserId(data.user?.id);
+      }
       load();
     })();
   }, []);
@@ -47,6 +55,8 @@ export default function Dashboard() {
         <h1 className="text-3xl font-extrabold">My roadmaps</h1>
         <Link href="/onboarding" className="btn-primary">New roadmap</Link>
       </div>
+
+      {userId && <ProgressCard userId={userId} />}
 
       {note && <p className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{note}</p>}
       {!loggedIn && (
