@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Roadmap } from "@/lib/types";
+import type { Roadmap, UserInput } from "@/lib/types";
 import BreakEven from "./BreakEven";
+import StepMentorChat from "./StepMentorChat";
 import { LEVELS, levelFor } from "@/lib/levels";
 
 const TABS = [
@@ -37,10 +38,14 @@ export default function RoadmapView({
   roadmap,
   done,
   onToggle,
+  input,
+  readOnly = false,
 }: {
   roadmap: Roadmap;
   done: number[];
-  onToggle: (index: number, value: boolean) => void;
+  onToggle?: (index: number, value: boolean) => void;
+  input?: UserInput;
+  readOnly?: boolean;
 }) {
   const [tab, setTab] = useState<TabId>("ideas");
   const totalHours = roadmap.weekly_schedule.reduce((s, x) => s + (Number(x.hours) || 0), 0);
@@ -51,23 +56,25 @@ export default function RoadmapView({
     <div className="space-y-5">
       <div className="card border-indigo-200 bg-indigo-50">
         <p className="text-slate-800">{roadmap.summary}</p>
-        <div className="mt-3">
-          <div className="mb-1 flex justify-between text-xs font-semibold text-indigo-700">
-            <span>Your progress</span>
-            <span>{percent}%</span>
+        {!readOnly && (
+          <div className="mt-3">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-indigo-700">
+              <span>Your progress</span>
+              <span>{percent}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-indigo-100">
+              <div className="h-full bg-indigo-600 transition-all" style={{ width: `${percent}%` }} />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {LEVELS.map((l) => (
+                <span key={l.level} className={`rounded-full px-2.5 py-1 text-xs font-bold ${l.level <= lvl.level ? "bg-indigo-600 text-white" : "bg-white text-slate-500 ring-1 ring-slate-300"}`}>
+                  L{l.level} {l.name}
+                </span>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-slate-700"><span className="font-semibold">You are at Level {lvl.level}: {lvl.name}.</span> {lvl.tip}</p>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-indigo-100">
-            <div className="h-full bg-indigo-600 transition-all" style={{ width: `${percent}%` }} />
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {LEVELS.map((l) => (
-              <span key={l.level} className={`rounded-full px-2.5 py-1 text-xs font-bold ${l.level <= lvl.level ? "bg-indigo-600 text-white" : "bg-white text-slate-500 ring-1 ring-slate-300"}`}>
-                L{l.level} {l.name}
-              </span>
-            ))}
-          </div>
-          <p className="mt-2 text-sm text-slate-700"><span className="font-semibold">You are at Level {lvl.level}: {lvl.name}.</span> {lvl.tip}</p>
-        </div>
+        )}
       </div>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -201,14 +208,28 @@ export default function RoadmapView({
           {roadmap.action_roadmap.map((s, i) => {
             const checked = done.includes(i);
             return (
-              <label key={i} className={`card flex cursor-pointer items-start gap-3 ${checked ? "bg-emerald-50" : ""}`}>
-                <input type="checkbox" className="mt-1 h-5 w-5" checked={checked} onChange={(e) => onToggle(i, e.target.checked)} />
-                <div>
+              <div key={i} className={`card flex items-start gap-3 ${checked ? "bg-emerald-50" : ""}`}>
+                {!readOnly && onToggle && (
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-5 w-5 cursor-pointer"
+                    checked={checked}
+                    onChange={(e) => onToggle(i, e.target.checked)}
+                  />
+                )}
+                <div className="flex-1">
                   <p className="text-xs font-bold uppercase text-indigo-600">Week {s.week}</p>
                   <p className={`font-bold ${checked ? "line-through opacity-60" : ""}`}>{s.title}</p>
                   <p className="text-sm text-slate-700">{s.description}</p>
+                  {!readOnly && (
+                    <StepMentorChat
+                      step={s}
+                      input={input}
+                      idea={roadmap.ideas[0]?.title}
+                    />
+                  )}
                 </div>
-              </label>
+              </div>
             );
           })}
         </div>

@@ -83,7 +83,7 @@ function RoadmapContent() {
           <Link href="/onboarding" className="btn-secondary">New roadmap</Link>
         </div>
       </div>
-      <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} />
+      <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
       <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
     </div>
   );
