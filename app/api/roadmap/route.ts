@@ -3,10 +3,8 @@ import { NextResponse } from "next/server";
 import { buildPrompt } from "@/lib/prompt";
 import { normalizeRoadmap, validateInput, validateRoadmap } from "@/lib/validate";
 
-export const maxDuration = 60; // seconds (Vercel free tier allows up to 60)
+export const maxDuration = 60;
 
-// --- tiny in-memory rate limit: 5 requests per minute per IP ---
-// (Resets when the server restarts. Fine for a student project; use Upstash Redis for real traffic.)
 const hits = new Map<string, number[]>();
 function rateLimited(ip: string): boolean {
   const now = Date.now();
@@ -25,6 +23,8 @@ function parseJson(text: string): unknown {
   return JSON.parse(cleaned);
 }
 
+const ALLOWED_LANGS = new Set(["English", "Hindi", "Urdu"]);
+
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -39,21 +39,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Too many requests. Wait a minute and try again." }, { status: 429 });
   }
 
-  let body: unknown;
+  let body: any;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
+  const language = ALLOWED_LANGS.has(body?.language) ? String(body.language) : "English";
+
   const checked = validateInput(body);
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
 
   const ai = new GoogleGenAI({ apiKey });
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const prompt = buildPrompt(checked.data);
+  const basePrompt = buildPrompt(checked.data);
+  const prompt =
+    language === "English"
+      ? basePrompt
+      : `${basePrompt}\n\nIMPORTANT LANGUAGE INSTRUCTION:\nWrite the ENTIRE roadmap (all text values inside every JSON field) in ${language}. Keep all JSON keys strictly in English so the structure remains valid.`;
 
-  // Try up to 2 times: the AI occasionally returns broken JSON.
   let lastProblem = "Unknown error";
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
@@ -69,7 +74,10 @@ export async function POST(req: Request) {
         lastProblem = `AI response was missing: ${problems.join(", ")}`;
         continue;
       }
-      return NextResponse.json({ roadmap: normalizeRoadmap(parsed), input: checked.data });
+      return NextResponse.json({
+        roadmap: normalizeRoadmap(parsed),
+        input: { ...checked.data, language },
+      });
     } catch (err: any) {
       console.error(`Gemini attempt ${attempt} failed:`, err?.message ?? err);
       if (err?.status === 429) {

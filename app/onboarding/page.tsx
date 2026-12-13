@@ -1,15 +1,23 @@
-
 "use client";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveRoadmap } from "@/lib/storage";
+import { useVoice } from "@/lib/useVoice";
 import {
   BUDGET_LABELS,
   GOAL_LABELS,
   type Roadmap,
   type UserInput,
 } from "@/lib/types";
+
+const LANGS = {
+  English: "en-IN",
+  Hindi: "hi-IN",
+  Urdu: "ur-PK",
+} as const;
+
+type LangKey = keyof typeof LANGS;
 
 const SKILL_OPTIONS = [
   "Drawing / Art",
@@ -40,6 +48,7 @@ const LOADING_MESSAGES = [
 export default function Onboarding() {
   const router = useRouter();
 
+  const [language, setLanguage] = useState<LangKey>("English");
   const [form, setForm] = useState({
     name: "",
     age: "",
@@ -53,6 +62,13 @@ export default function Onboarding() {
   const [loading, setLoading] = useState(false);
   const [msgIndex, setMsgIndex] = useState(0);
   const [error, setError] = useState("");
+
+  const { start: startVoice, listening } = useVoice((spoken) => {
+    setForm((f) => ({
+      ...f,
+      extra: f.extra ? `${f.extra.trim()} ${spoken}` : spoken,
+    }));
+  });
 
   function toggleSkill(s: string) {
     setForm((f) => ({
@@ -86,7 +102,7 @@ export default function Onboarding() {
       const res = await fetch("/api/roadmap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, age: Number(form.age) }),
+        body: JSON.stringify({ ...form, age: Number(form.age), language }),
       });
 
       const data = await res.json();
@@ -126,13 +142,33 @@ export default function Onboarding() {
       onSubmit={onSubmit}
       className="mx-auto w-full max-w-2xl space-y-6 px-1 sm:space-y-7 sm:px-0"
     >
-      <div>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">
-          Tell us about you
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">
-          The more honest you are, the better your roadmap.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold sm:text-3xl">
+            Tell us about you
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 sm:text-base">
+            The more honest you are, the better your roadmap.
+          </p>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-bold uppercase text-slate-500" htmlFor="lang">
+            Language
+          </label>
+          <select
+            id="lang"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as LangKey)}
+            className="rounded-xl border border-[#D8CBDD] bg-white px-3 py-2 text-sm font-semibold text-[#641E35] focus:outline-none focus:ring-2 focus:ring-[#641E35]"
+          >
+            {(Object.keys(LANGS) as LangKey[]).map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Name and Age */}
@@ -197,13 +233,26 @@ export default function Onboarding() {
           })}
         </div>
 
-        <label className="label mt-4" htmlFor="extra">
-          Anything else? (optional)
-        </label>
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <label className="label mb-0" htmlFor="extra">
+            Anything else? (optional)
+          </label>
+          <button
+            type="button"
+            onClick={() => startVoice(LANGS[language])}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
+              listening
+                ? "animate-pulse bg-red-600 text-white"
+                : "bg-[#F1ECF6] text-[#641E35] ring-1 ring-[#D8CBDD] hover:bg-[#641E35] hover:text-white"
+            }`}
+          >
+            🎤 {listening ? "Listening..." : `Speak (${language})`}
+          </button>
+        </div>
 
         <textarea
           id="extra"
-          className="input"
+          className="input mt-1.5"
           rows={3}
           maxLength={500}
           placeholder="e.g. I make anime fan art and want to sell prints to my classmates"
