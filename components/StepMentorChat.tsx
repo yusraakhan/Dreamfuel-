@@ -66,9 +66,14 @@ export default function StepMentorChat({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-orange-600"
+        className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-orange-600"
       >
-        💬 {open ? "Close Fuel" : "Ask Fuel"}
+        <img
+          src="/fuel.png"
+          alt="Fuel AI mentor"
+          className="h-5 w-5 rounded-full bg-white object-cover"
+        />
+        {open ? "Close Fuel" : "Ask Fuel"}
       </button>
 
       {open && (
@@ -98,9 +103,16 @@ export default function StepMentorChat({
                       : "mr-6 bg-indigo-950 text-white"
                   }`}
                 >
-                  <p className="mb-0.5 text-[10px] font-bold uppercase opacity-70">
-                    {m.role === "user" ? "You" : "Fuel"}
-                  </p>
+                  <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase opacity-80">
+                    {m.role === "fuel" && (
+                      <img
+                        src="/fuel.png"
+                        alt="Fuel"
+                        className="h-4 w-4 rounded-full bg-white object-cover"
+                      />
+                    )}
+                    <span>{m.role === "user" ? "You" : "Fuel"}</span>
+                  </div>
                   {m.text}
                 </div>
               ))}
