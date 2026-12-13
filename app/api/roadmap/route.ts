@@ -52,18 +52,21 @@ export async function POST(req: Request) {
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
 
   const ai = new GoogleGenAI({ apiKey });
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const modelsToTry = [primaryModel, "gemini-2.5-flash"];
+
   const basePrompt = buildPrompt(checked.data);
   const prompt =
     language === "English"
       ? basePrompt
       : `${basePrompt}\n\nIMPORTANT LANGUAGE INSTRUCTION:\nWrite the ENTIRE roadmap (all text values inside every JSON field) in ${language}. Keep all JSON keys strictly in English so the structure remains valid.`;
 
-  let lastProblem = "Unknown error";
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  let lastProblem = "The AI service is temporarily busy. Please click Generate again.";
+  for (let attempt = 0; attempt < modelsToTry.length; attempt++) {
+    const currentModel = modelsToTry[attempt];
     try {
       const res = await ai.models.generateContent({
-        model,
+        model: currentModel,
         contents: prompt,
         config: { responseMimeType: "application/json", temperature: 0.7 },
       });
@@ -79,10 +82,14 @@ export async function POST(req: Request) {
         input: { ...checked.data, language },
       });
     } catch (err: any) {
-      console.error(`Gemini attempt ${attempt} failed:`, err?.message ?? err);
+      console.error(`Gemini attempt (${currentModel}) failed:`, err?.message ?? err);
+      if (err?.status === 503 || err?.code === 503) {
+        lastProblem = "AI servers are busy right now. Please wait 5 seconds and click Generate again.";
+        continue; // automatically tries gemini-2.5-flash on the next loop!
+      }
       if (err?.status === 429) {
         return NextResponse.json(
-          { error: "The free AI limit was reached for now. Please try again in a few minutes." },
+          { error: "The free AI limit was reached for now. Please try again in a minute." },
           { status: 429 }
         );
       }
@@ -92,9 +99,9 @@ export async function POST(req: Request) {
           { status: 500 }
         );
       }
-      lastProblem = err?.message ?? "AI request failed";
+      lastProblem = "Could not connect to AI right now. Please try again.";
     }
   }
 
-  return NextResponse.json({ error: `Could not generate your roadmap. ${lastProblem}` }, { status: 502 });
+  return NextResponse.json({ error: lastProblem }, { status: 503 });
 }
