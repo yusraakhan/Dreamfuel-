@@ -1,131 +1,106 @@
-
+"use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import RoadmapView from "@/components/RoadmapView";
+import MentorChat from "@/components/MentorChat";
+import WeeklyCheckin from "@/components/WeeklyCheckin";
+import { getProgress, getRoadmap, setStepDone } from "@/lib/storage";
+import { awardStepXp, BADGES } from "@/lib/gamification";
+import { supabase } from "@/lib/supabase";
+import type { Roadmap, SavedRoadmap } from "@/lib/types";
 
-const features = [
-  {
-    title: "Ideas built around you",
-    text: "Tell us what you are good at. Get business ideas that match your skills, age and free time.",
-  },
-  {
-    title: "Money and time, planned",
-    text: "A starter budget with free alternatives and a weekly schedule that protects your studies.",
-  },
-  {
-    title: "Find your first customers",
-    text: "Who to target, where to find them, and what to post. No guessing.",
-  },
-  {
-    title: "Trends and scope",
-    text: "See where your skill area is growing, what the risks are, and where the openings are.",
-  },
-  {
-    title: "Week-by-week roadmap",
-    text: "A clear action plan from validating your idea to making your first sale. Tick steps as you go.",
-  },
-  {
-    title: "Safe for young founders",
-    text: "Guidance on parents, legal basics and staying safe online, built into every roadmap.",
-  },
-];
+function RoadmapContent() {
+  const id = useSearchParams().get("id");
+  const [saved, setSaved] = useState<SavedRoadmap | null>(null);
+  const [done, setDone] = useState<number[]>([]);
+  const [state, setState] = useState<"loading" | "found" | "missing">("loading");
+  const [toast, setToast] = useState<string | null>(null);
 
-const steps = [
-  { n: "1", t: "Share your skills", d: "A 2-minute form: skills, budget, hours per week, goal." },
-  { n: "2", t: "Get your roadmap", d: "AI builds a personal plan in under a minute." },
-  { n: "3", t: "Take action", d: "Follow the steps, track progress, and work towards your first sale." },
-];
+  useEffect(() => {
+    if (!id) return setState("missing");
+    (async () => {
+      const r = await getRoadmap(id);
+      if (!r) return setState("missing");
+      setSaved(r);
+      setDone(await getProgress(id));
+      setState("found");
+    })();
+  }, [id]);
 
-export default function Home() {
+  async function toggle(index: number, value: boolean) {
+    if (!saved) return;
+    const nextDone = value ? [...new Set([...done, index])] : done.filter((x) => x !== index);
+    setDone(nextDone);
+    await setStepDone(saved.id, index, value);
+
+    if (value && supabase) {
+      const { data } = await supabase.auth.getUser();
+      const userId = data.user?.id;
+      if (userId) {
+        const totalSteps = saved.result.action_roadmap.length;
+        const allDone = totalSteps > 0 && nextDone.length === totalSteps;
+        const res = await awardStepXp(userId, `${saved.id}:${index}`, allDone);
+        if (res.awarded > 0) {
+          const badgeNames = res.newBadges
+            .map((k) => `${BADGES[k]?.icon ?? ""} ${BADGES[k]?.name ?? k}`)
+            .join(", ");
+          setToast(
+            `+${res.awarded} XP! (${res.streak}-day streak)${badgeNames ? ` · New Badge: ${badgeNames}` : ""}`
+          );
+          setTimeout(() => setToast(null), 4000);
+        }
+      }
+    }
+  }
+
+  function handlePlanUpdated(nextResult: Roadmap) {
+    if (!saved) return;
+    setSaved({ ...saved, result: nextResult });
+    setDone([]);
+  }
+
+  if (state === "loading") return <p className="py-20 text-center text-slate-500">Loading your roadmap...</p>;
+
+  if (state === "missing" || !saved) {
+    return (
+      <div className="card mx-auto max-w-md text-center">
+        <p className="font-semibold">We could not find that roadmap.</p>
+        <p className="mt-1 text-sm text-slate-600">It may have been saved on a different device or browser. Log in to sync across devices.</p>
+        <Link href="/onboarding" className="btn-primary mt-4">Create a new roadmap</Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-16">
-      <section className="py-14 text-center">
-        <p className="mb-4 inline-block rounded-full bg-[#F1ECF6] px-4 py-2 text-sm font-semibold text-[#641E35]">
-          For teens and young adults
-        </p>
-
-        <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">
-          Turn your hobby into a{" "}
-          <span className="text-[#641E35]">business</span> and become independent.
-        </h1>
-
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-[#716A75]">
-          Get a free personalised roadmap covering ideas, budget, time management,
-          marketing, target audience and market trends, based on your own skills.
-        </p>
-
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link href="/onboarding" className="btn-primary text-lg">
-            Start your journey →
-          </Link>
-
-          <Link href="/dashboard" className="btn-secondary text-lg">
-            My roadmaps
-          </Link>
+    <div className="space-y-5">
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-indigo-950 px-5 py-3 text-sm font-semibold text-white shadow-lg">
+          {toast}
         </div>
-      </section>
-
-      <section>
-        <div className="mb-7 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#641E35]">
-            What Dreamfuel offers
-          </p>
-          <h2 className="mt-2 text-3xl font-bold">
-            Everything in one roadmap
-          </h2>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold">{saved.input.name}&apos;s roadmap</h1>
+          <p className="text-sm text-slate-500">Created {new Date(saved.created_at).toLocaleDateString()}</p>
         </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, index) => (
-            <div key={f.title} className="card transition hover:-translate-y-1 hover:shadow-md">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1ECF6] font-bold text-[#641E35]">
-                0{index + 1}
-              </div>
-              <h3 className="mb-2 font-bold">{f.title}</h3>
-              <p className="text-sm leading-6 text-[#716A75]">{f.text}</p>
-            </div>
-          ))}
+        <div className="flex gap-2">
+          <button onClick={() => window.print()} className="btn-secondary">Print / Save PDF</button>
+          <Link href="/onboarding" className="btn-secondary">New roadmap</Link>
         </div>
-      </section>
-
-      <section>
-        <div className="mb-7 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#641E35]">
-            Your journey
-          </p>
-          <h2 className="mt-2 text-3xl font-bold">How it works</h2>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n} className="card text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#641E35] font-bold text-white">
-                {s.n}
-              </div>
-              <h3 className="font-bold">{s.t}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#716A75]">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-3xl bg-[#641E35] px-6 py-12 text-center text-white sm:px-12">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[#DCD2EA]">
-          Your idea starts here
-        </p>
-        <h2 className="mt-3 text-3xl font-bold">
-          Ready to build something of your own?
-        </h2>
-        <p className="mt-3 text-[#F1ECF6]">
-          Start with your skills. Build at your own pace.
-        </p>
-
-        <Link
-          href="/onboarding"
-          className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#DCD2EA] px-6 py-3 font-bold text-[#4D172A] shadow-md transition hover:bg-[#CBBBDD] hover:shadow-lg"
-        >
-          Create my roadmap →
-        </Link>
-      </section>
+      </div>
+      <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
+      <WeeklyCheckin saved={saved} done={done} onUpdated={handlePlanUpdated} />
+      <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
     </div>
+  );
+}
+
+export default function RoadmapPage() {
+  return (
+    <Suspense fallback={<p className="py-20 text-center text-slate-500">Loading...</p>}>
+      <RoadmapContent />
+    </Suspense>
   );
 }
