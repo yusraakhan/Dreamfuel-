@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import RoadmapView from "@/components/RoadmapView";
 import MentorChat from "@/components/MentorChat";
+import WeeklyCheckin from "@/components/WeeklyCheckin";
 import { getProgress, getRoadmap, setStepDone } from "@/lib/storage";
 import { awardStepXp, BADGES } from "@/lib/gamification";
 import { supabase } from "@/lib/supabase";
-import type { SavedRoadmap } from "@/lib/types";
+import type { Roadmap, SavedRoadmap } from "@/lib/types";
 
 function RoadmapContent() {
   const id = useSearchParams().get("id");
@@ -16,6 +17,8 @@ function RoadmapContent() {
   const [done, setDone] = useState<number[]>([]);
   const [state, setState] = useState<"loading" | "found" | "missing">("loading");
   const [toast, setToast] = useState<string | null>(null);
+  const [isPublic, setIsPublic] = useState(false);
+  const [sharingBusy, setSharingBusy] = useState(false);
 
   useEffect(() => {
     if (!id) return setState("missing");
@@ -24,6 +27,14 @@ function RoadmapContent() {
       if (!r) return setState("missing");
       setSaved(r);
       setDone(await getProgress(id));
+      if (supabase) {
+        const { data } = await supabase
+          .from("roadmaps")
+          .select("is_public")
+          .eq("id", id)
+          .maybeSingle();
+        if (data?.is_public) setIsPublic(true);
+      }
       setState("found");
     })();
   }, [id]);
@@ -54,6 +65,37 @@ function RoadmapContent() {
     }
   }
 
+  async function handleShare() {
+    if (!saved || !supabase || sharingBusy) return;
+    const ok = window.confirm("Anyone with this link can view your roadmap (without your email). Continue?");
+    if (!ok) return;
+
+    setSharingBusy(true);
+    await supabase.from("roadmaps").update({ is_public: true }).eq("id", saved.id);
+    setIsPublic(true);
+    const link = `${window.location.origin}/r/${saved.id}`;
+    await navigator.clipboard.writeText(link);
+    setToast(`Public link copied: ${link}`);
+    setTimeout(() => setToast(null), 4500);
+    setSharingBusy(false);
+  }
+
+  async function handleUnshare() {
+    if (!saved || !supabase || sharingBusy) return;
+    setSharingBusy(true);
+    await supabase.from("roadmaps").update({ is_public: false }).eq("id", saved.id);
+    setIsPublic(false);
+    setToast("Roadmap set back to private.");
+    setTimeout(() => setToast(null), 3500);
+    setSharingBusy(false);
+  }
+
+  function handlePlanUpdated(nextResult: Roadmap) {
+    if (!saved) return;
+    setSaved({ ...saved, result: nextResult });
+    setDone([]);
+  }
+
   if (state === "loading") return <p className="py-20 text-center text-slate-500">Loading your roadmap...</p>;
 
   if (state === "missing" || !saved) {
@@ -65,6 +107,8 @@ function RoadmapContent() {
       </div>
     );
   }
+
+  const completedWeeks = Math.max(1, done.length);
 
   return (
     <div className="space-y-5">
@@ -78,12 +122,29 @@ function RoadmapContent() {
           <h1 className="text-3xl font-extrabold">{saved.input.name}&apos;s roadmap</h1>
           <p className="text-sm text-slate-500">Created {new Date(saved.created_at).toLocaleDateString()}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={handleShare} disabled={sharingBusy} className="btn-secondary">
+            {isPublic ? "Copy Share Link" : "Share Roadmap"}
+          </button>
+          {isPublic && (
+            <button type="button" onClick={handleUnshare} disabled={sharingBusy} className="btn-secondary text-rose-600">
+              Unshare
+            </button>
+          )}
+          {done.length > 0 && (
+            <Link
+              href={`/certificate?name=${encodeURIComponent(saved.input.name || "Young Founder")}&week=${completedWeeks}`}
+              className="btn-secondary"
+            >
+              View Certificate
+            </Link>
+          )}
           <button onClick={() => window.print()} className="btn-secondary">Print / Save PDF</button>
           <Link href="/onboarding" className="btn-secondary">New roadmap</Link>
         </div>
       </div>
       <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
+      <WeeklyCheckin saved={saved} done={done} onUpdated={handlePlanUpdated} />
       <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
     </div>
   );
