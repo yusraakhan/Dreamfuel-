@@ -66,12 +66,19 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-7 text-sm font-medium text-[var(--foreground)] md:flex">
+        {/* Desktop Links */}
+        <div className="hidden items-center gap-6 text-sm font-medium text-[var(--foreground)] md:flex">
           <Link href="/" className="transition hover:text-[var(--maroon)]">
             Home
           </Link>
+          <Link href="/aptitude" className="transition hover:text-[var(--maroon)]">
+            Aptitude Test
+          </Link>
           <Link href="/onboarding" className="transition hover:text-[var(--maroon)]">
             Roadmap Builder
+          </Link>
+          <Link href="/fun" className="transition hover:text-[var(--maroon)]">
+            Skill Lab
           </Link>
           <Link href="/dashboard" className="transition hover:text-[var(--maroon)]">
             My Roadmaps
@@ -118,14 +125,21 @@ export default function Navbar() {
         </button>
       </nav>
 
+      {/* Mobile Dropdown Menu */}
       {menuOpen && (
         <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium">
             <Link href="/" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               Home
             </Link>
+            <Link href="/aptitude" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
+              Aptitude Test
+            </Link>
             <Link href="/onboarding" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               Roadmap Builder
+            </Link>
+            <Link href="/fun" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
+              Skill Lab
             </Link>
             <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               My Roadmaps
