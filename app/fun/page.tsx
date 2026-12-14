@@ -173,10 +173,10 @@ const CHALLENGE_OPTIONS = [
 const LANGUAGES = ["English", "Hindi", "Urdu", "Hindi & English", "Korean", "Japanese (Anime)"];
 const GENRES = [
   "Any Genre",
-  "Psychological Thriller",
   "Drama",
-  "Mystery / Crime",
   "Comedy",
+  "Psychological Thriller",
+  "Mystery / Crime",
   "Sci-Fi / Fantasy",
   "Biographical",
 ];
@@ -280,15 +280,15 @@ export default function FunSkillPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
-      {/* Hero Banner: Deep Burgundy #590907 with Warm Cream Beige #E8D2B5 text */}
+      {/* Hero Banner: Deep Burgundy #590907 with Warm Cream Beige #E8D2B5 */}
       <div className="rounded-3xl border border-[#3E0605] bg-[#590907] p-6 text-[#FAF6F0] shadow-xl sm:p-8">
         <span className="inline-block rounded-full border border-[#A5A79B]/50 bg-white/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#E8D2B5]">
           Skill Lab · Pure Personal Growth
         </span>
-        <h1 className="mt-3 font-serif text-2xl font-extrabold text-white sm:text-4xl">
-          Build Skills, Not a Business
+        <h1 className="mt-3 font-serif text-2xl font-extrabold leading-snug text-white sm:text-4xl">
+          Don&apos;t want to build a Business? No problem — build Yourself.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#E8D2B5] sm:text-base">
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#E8D2B5] sm:text-base">
           Explore 5 curated vaults of high-ROI hobbies that elevate your mindset and presence—or discover movies and books that inspire the exact interpersonal skills you want to master.
         </p>
 
@@ -436,9 +436,10 @@ export default function FunSkillPage() {
       {track === "media" && (
         <div className="space-y-6">
           <form onSubmit={fetchMoviePicks} className="rounded-3xl border border-[#A5A79B]/60 bg-white p-6 shadow-sm space-y-5">
+            {/* 1. Soft Skill Challenges Pop-up Trigger */}
             <div className="space-y-2.5">
               <span className="label">
-                1. Everyday communication or confidence challenges you feel
+                1. Soft Skill Challenges
               </span>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -447,10 +448,10 @@ export default function FunSkillPage() {
                   onClick={() => setChecklistOpen(true)}
                   className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#590907] bg-[#E8D2B5]/50 px-4 py-2.5 text-xs font-extrabold text-[#590907] transition hover:bg-[#590907] hover:text-[#E8D2B5] sm:text-sm"
                 >
-                  ☑️ Problems You Feel ({challenges.length}/4 selected)
+                  ☑️ Soft Skill Challenges ({challenges.length}/4 selected)
                 </button>
                 <span className="text-xs font-medium text-[#5C534E]">
-                  Click to open checklist and tick what resonates with you
+                  Click to open checklist and tick what you want to level up
                 </span>
               </div>
 
@@ -515,12 +516,12 @@ export default function FunSkillPage() {
 
             <div>
               <label className="label" htmlFor="favMedia">
-                4. Your favorite movies, novels, or TV series (so Fuel matches your taste)
+                4. Your favorite movies, books, or TV series (so Fuel matches your taste)
               </label>
               <input
                 id="favMedia"
                 className="input"
-                placeholder="e.g. 3 Idiots, Suits, Namal, Haalim, Panchayat, Death Note"
+                placeholder="e.g. 3 Idiots, Suits, Atomic Habits, Panchayat, The Pursuit of Happyness"
                 value={favoriteMedia}
                 onChange={(e) => setFavoriteMedia(e.target.value)}
               />
@@ -546,7 +547,7 @@ export default function FunSkillPage() {
                 <div className="flex items-start justify-between gap-2 border-b border-[#A5A79B]/50 pb-3">
                   <div>
                     <h3 className="font-serif text-lg font-extrabold text-[#590907]">
-                      Problems You Feel
+                      Soft Skill Challenges
                     </h3>
                     <p className="text-xs text-[#5C534E]">
                       Tick up to 4 everyday situations you want to grow more comfortable with:
