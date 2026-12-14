@@ -198,20 +198,17 @@ export default function FunSkillPage() {
   const [activeSection, setActiveSection] = useState<HobbyCard["section"] | "All">("All");
   const [selectedHobby, setSelectedHobby] = useState<HobbyCard | null>(null);
 
-  // Media track state + Pop-up checklist modal state
   const [challenges, setChallenges] = useState<string[]>([]);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [mediaLanguage, setMediaLanguage] = useState("Hindi & English");
   const [genre, setGenre] = useState("Any Genre");
   const [favoriteMedia, setFavoriteMedia] = useState("");
 
-  // Movie results state
   const [loading, setLoading] = useState(false);
   const [headline, setHeadline] = useState("");
   const [picks, setPicks] = useState<FunSkillPick[]>([]);
   const [error, setError] = useState("");
 
-  // Stage 2: Clicked movie detail state
   const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [movieDetail, setMovieDetail] = useState<CharacterDetail | null>(null);
@@ -282,28 +279,28 @@ export default function FunSkillPage() {
     activeSection === "All" ? SECTIONS : SECTIONS.filter((s) => s === activeSection);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Hero Banner */}
-      <div className="rounded-3xl bg-[var(--dream-dark)] p-6 text-white shadow-xl sm:p-8">
-        <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-orange-300">
+    <div className="mx-auto max-w-5xl space-y-6 pb-12">
+      {/* Hero Banner: Deep Burgundy #590907 with Warm Cream Beige #E8D2B5 text */}
+      <div className="rounded-3xl border border-[#3E0605] bg-[#590907] p-6 text-[#FAF6F0] shadow-xl sm:p-8">
+        <span className="inline-block rounded-full border border-[#A5A79B]/50 bg-white/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#E8D2B5]">
           Skill Lab · Pure Personal Growth
         </span>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-4xl">
+        <h1 className="mt-3 font-serif text-2xl font-extrabold text-white sm:text-4xl">
           Build Skills, Not a Business
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-rose-100 sm:text-base">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#E8D2B5] sm:text-base">
           Explore 5 curated vaults of high-ROI hobbies that elevate your mindset and presence—or discover movies and books that inspire the exact interpersonal skills you want to master.
         </p>
 
         {/* Main Track Toggle */}
-        <div className="mt-5 inline-flex flex-wrap gap-1.5 rounded-2xl bg-black/25 p-1.5">
+        <div className="mt-6 inline-flex flex-wrap gap-2 rounded-2xl border border-white/15 bg-[#3E0605] p-1.5">
           <button
             type="button"
             onClick={() => setTrack("hobbies")}
             className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               track === "hobbies"
-                ? "bg-orange-500 text-white shadow"
-                : "text-rose-100 hover:text-white"
+                ? "bg-[#E8D2B5] text-[#590907] shadow"
+                : "text-[#E8D2B5] hover:bg-white/10"
             }`}
           >
             🌱 5 High-ROI Hobby Vaults
@@ -313,8 +310,8 @@ export default function FunSkillPage() {
             onClick={() => setTrack("media")}
             className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               track === "media"
-                ? "bg-orange-500 text-white shadow"
-                : "text-rose-100 hover:text-white"
+                ? "bg-[#E8D2B5] text-[#590907] shadow"
+                : "text-[#E8D2B5] hover:bg-white/10"
             }`}
           >
             🎬 Soft Skills via Movies & Books
@@ -331,8 +328,8 @@ export default function FunSkillPage() {
               onClick={() => setActiveSection("All")}
               className={`rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
                 activeSection === "All"
-                  ? "bg-[#641E35] text-white shadow"
-                  : "bg-[#F1ECF6] text-[#641E35] hover:bg-[#641E35]/10"
+                  ? "bg-[#590907] text-[#E8D2B5] shadow"
+                  : "border border-[#A5A79B] bg-[#FAF6F0] text-[#590907] hover:bg-[#E8D2B5]/50"
               }`}
             >
               ✨ All 5 Categories ({CURATED_HOBBIES.length})
@@ -344,8 +341,8 @@ export default function FunSkillPage() {
                 onClick={() => setActiveSection(sec)}
                 className={`rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
                   activeSection === sec
-                    ? "bg-[#641E35] text-white shadow"
-                    : "bg-[#F1ECF6] text-[#641E35] hover:bg-[#641E35]/10"
+                    ? "bg-[#590907] text-[#E8D2B5] shadow"
+                    : "border border-[#A5A79B] bg-[#FAF6F0] text-[#590907] hover:bg-[#E8D2B5]/50"
                 }`}
               >
                 {SECTION_META[sec].icon} {sec}
@@ -354,36 +351,38 @@ export default function FunSkillPage() {
           </div>
 
           {selectedHobby && (
-            <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-4">
+            <div className="rounded-3xl border-2 border-[#590907] bg-white p-6 shadow-xl space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-extrabold text-orange-900">
+                  <span className="rounded-full border border-[#A5A79B] bg-[#E8D2B5]/50 px-3 py-1 text-xs font-extrabold text-[#590907]">
                     {SECTION_META[selectedHobby.section].icon} {selectedHobby.section} Hobby
                   </span>
-                  <h2 className="mt-2 text-2xl font-extrabold text-[#641E35]">{selectedHobby.title}</h2>
-                  <p className="text-sm font-bold text-slate-700">Builds: {selectedHobby.superpower}</p>
+                  <h2 className="mt-2 font-serif text-2xl font-extrabold text-[#590907]">
+                    {selectedHobby.title}
+                  </h2>
+                  <p className="text-sm font-bold text-[#2C2220]">Builds: {selectedHobby.superpower}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedHobby(null)}
-                  className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                  className="rounded-full border border-[#A5A79B] bg-[#FAF6F0] px-3 py-1 text-xs font-bold text-[#590907]"
                 >
                   Close ✕
                 </button>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl bg-[#F1ECF6]/70 p-4">
-                  <p className="text-xs font-extrabold uppercase text-[#641E35]">🧠 How It Elevates You</p>
-                  <p className="mt-1 text-xs text-slate-700 leading-relaxed">{selectedHobby.brainScience}</p>
+                <div className="rounded-2xl border border-[#A5A79B]/50 bg-[#FAF6F0] p-4">
+                  <p className="text-xs font-extrabold uppercase text-[#590907]">🧠 How It Elevates You</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#2C2220]">{selectedHobby.brainScience}</p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200">
-                  <p className="text-xs font-extrabold uppercase text-slate-800">🚀 Easy Starter Guide</p>
-                  <p className="mt-1 text-xs text-slate-700 leading-relaxed">{selectedHobby.starterGuide}</p>
+                <div className="rounded-2xl border border-[#A5A79B]/50 bg-white p-4">
+                  <p className="text-xs font-extrabold uppercase text-[#590907]">🚀 Easy Starter Guide</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#2C2220]">{selectedHobby.starterGuide}</p>
                 </div>
-                <div className="rounded-2xl bg-orange-50 p-4 border border-orange-200">
-                  <p className="text-xs font-extrabold uppercase text-orange-900">⚡ 7-Day Challenge</p>
-                  <p className="mt-1 text-xs font-semibold text-orange-950 leading-relaxed">
+                <div className="rounded-2xl border border-[#A5A79B] bg-[#E8D2B5]/45 p-4">
+                  <p className="text-xs font-extrabold uppercase text-[#590907]">⚡ 7-Day Challenge</p>
+                  <p className="mt-1 text-xs font-semibold leading-relaxed text-[#2C2220]">
                     {selectedHobby.sevenDayChallenge}
                   </p>
                 </div>
@@ -395,11 +394,11 @@ export default function FunSkillPage() {
             const items = CURATED_HOBBIES.filter((h) => h.section === sec);
             return (
               <div key={sec} className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D8CBDD] pb-2">
-                  <h2 className="text-xl font-extrabold text-[#641E35]">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#A5A79B]/50 pb-2">
+                  <h2 className="font-serif text-xl font-extrabold text-[#590907]">
                     {SECTION_META[sec].icon} {sec} Hobbies
                   </h2>
-                  <p className="text-xs font-medium text-slate-600">{SECTION_META[sec].tagline}</p>
+                  <p className="text-xs font-semibold text-[#5C534E]">{SECTION_META[sec].tagline}</p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -408,20 +407,20 @@ export default function FunSkillPage() {
                       key={h.title}
                       type="button"
                       onClick={() => setSelectedHobby(h)}
-                      className={`card text-left flex flex-col justify-between space-y-3 border transition hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md ${
+                      className={`text-left flex flex-col justify-between space-y-3 rounded-2xl border bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#590907] hover:shadow-md ${
                         selectedHobby?.title === h.title
-                          ? "border-2 border-[#641E35] bg-[#F1ECF6]/50"
-                          : "border-[#D8CBDD]"
+                          ? "border-2 border-[#590907] bg-[#E8D2B5]/25"
+                          : "border-[#A5A79B]/60"
                       }`}
                     >
                       <div className="space-y-1.5">
-                        <span className="inline-block rounded-full bg-[#F1ECF6] px-2.5 py-0.5 text-[11px] font-extrabold text-[#641E35]">
+                        <span className="inline-block rounded-full border border-[#A5A79B]/50 bg-[#E8D2B5]/45 px-2.5 py-0.5 text-[11px] font-extrabold text-[#590907]">
                           {h.superpower}
                         </span>
-                        <h3 className="text-base font-extrabold text-slate-900">{h.title}</h3>
-                        <p className="text-xs text-slate-600 line-clamp-3">{h.brainScience}</p>
+                        <h3 className="text-base font-extrabold text-[#2C2220]">{h.title}</h3>
+                        <p className="text-xs leading-relaxed text-[#5C534E] line-clamp-3">{h.brainScience}</p>
                       </div>
-                      <span className="text-xs font-bold text-orange-600">
+                      <span className="text-xs font-extrabold text-[#590907]">
                         View Starter Guide & 7-Day Challenge →
                       </span>
                     </button>
@@ -436,8 +435,7 @@ export default function FunSkillPage() {
       {/* TRACK 2: POSITIVE MOVIE & BOOK SOFT-SKILL COACH */}
       {track === "media" && (
         <div className="space-y-6">
-          <form onSubmit={fetchMoviePicks} className="card space-y-5">
-            {/* Interactive "Problems You Feel" Pop-up Trigger */}
+          <form onSubmit={fetchMoviePicks} className="rounded-3xl border border-[#A5A79B]/60 bg-white p-6 shadow-sm space-y-5">
             <div className="space-y-2.5">
               <span className="label">
                 1. Everyday communication or confidence challenges you feel
@@ -447,11 +445,11 @@ export default function FunSkillPage() {
                 <button
                   type="button"
                   onClick={() => setChecklistOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#641E35] bg-[#F1ECF6] px-4 py-2.5 text-xs font-extrabold text-[#641E35] transition hover:bg-[#641E35] hover:text-white sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#590907] bg-[#E8D2B5]/50 px-4 py-2.5 text-xs font-extrabold text-[#590907] transition hover:bg-[#590907] hover:text-[#E8D2B5] sm:text-sm"
                 >
                   ☑️ Problems You Feel ({challenges.length}/4 selected)
                 </button>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs font-medium text-[#5C534E]">
                   Click to open checklist and tick what resonates with you
                 </span>
               </div>
@@ -461,7 +459,7 @@ export default function FunSkillPage() {
                   {challenges.map((c) => (
                     <span
                       key={c}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#641E35] px-3 py-1 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#590907] px-3 py-1 text-xs font-semibold text-[#E8D2B5]"
                     >
                       ✓ {c}
                       <button
@@ -477,7 +475,6 @@ export default function FunSkillPage() {
               )}
             </div>
 
-            {/* Language & Genre */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="mediaLang">
@@ -516,7 +513,6 @@ export default function FunSkillPage() {
               </div>
             </div>
 
-            {/* Favorite Movies/Books */}
             <div>
               <label className="label" htmlFor="favMedia">
                 4. Your favorite movies, novels, or TV series (so Fuel matches your taste)
@@ -530,36 +526,36 @@ export default function FunSkillPage() {
               />
             </div>
 
-            {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+            {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
 
             <button type="submit" disabled={loading} className="btn-primary">
               {loading ? "Fuel is finding inspiring stories..." : "Recommend Movies & Books for Me 🎬"}
             </button>
           </form>
 
-          {/* Pop-Up Checklist Modal for "Problems You Feel" */}
+          {/* Pop-Up Checklist Modal */}
           {checklistOpen && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
               onClick={() => setChecklistOpen(false)}
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-2xl space-y-4"
+                className="w-full max-w-lg rounded-3xl border-2 border-[#590907] bg-[#FAF6F0] p-6 shadow-2xl space-y-4"
               >
-                <div className="flex items-start justify-between gap-2 border-b border-[#D8CBDD] pb-3">
+                <div className="flex items-start justify-between gap-2 border-b border-[#A5A79B]/50 pb-3">
                   <div>
-                    <h3 className="text-lg font-extrabold text-[#641E35]">
+                    <h3 className="font-serif text-lg font-extrabold text-[#590907]">
                       Problems You Feel
                     </h3>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-[#5C534E]">
                       Tick up to 4 everyday situations you want to grow more comfortable with:
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setChecklistOpen(false)}
-                    className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                    className="rounded-full border border-[#A5A79B] bg-white px-3 py-1 text-xs font-bold text-[#590907]"
                   >
                     ✕
                   </button>
@@ -573,15 +569,15 @@ export default function FunSkillPage() {
                         key={item}
                         className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-sm font-semibold transition ${
                           checked
-                            ? "border-[#641E35] bg-[#F1ECF6] text-[#641E35]"
-                            : "border-[#D8CBDD] bg-white text-slate-800 hover:bg-slate-50"
+                            ? "border-[#590907] bg-[#E8D2B5]/60 text-[#590907]"
+                            : "border-[#A5A79B]/60 bg-white text-[#2C2220] hover:bg-[#E8D2B5]/20"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleChallenge(item)}
-                          className="h-4 w-4 accent-[#641E35]"
+                          className="h-4 w-4 accent-[#590907]"
                         />
                         <span>{item}</span>
                       </label>
@@ -590,7 +586,7 @@ export default function FunSkillPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-[#5C534E]">
                     {challenges.length} of 4 selected
                   </span>
                   <button
@@ -609,8 +605,8 @@ export default function FunSkillPage() {
           {picks.length > 0 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-extrabold text-[#641E35]">{headline}</h2>
-                <span className="text-xs font-bold text-orange-600">
+                <h2 className="font-serif text-xl font-extrabold text-[#590907]">{headline}</h2>
+                <span className="text-xs font-bold text-[#590907]">
                   👆 Click any movie/book below to explore character lessons
                 </span>
               </div>
@@ -622,22 +618,22 @@ export default function FunSkillPage() {
                     <div
                       key={idx}
                       onClick={() => openMovieDetail(p.title)}
-                      className={`card cursor-pointer flex flex-col justify-between space-y-3 border transition hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md ${
-                        isSelected ? "border-2 border-[#641E35] bg-[#F1ECF6]/50" : "border-[#D8CBDD]"
+                      className={`cursor-pointer flex flex-col justify-between space-y-3 rounded-2xl border bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#590907] hover:shadow-md ${
+                        isSelected ? "border-2 border-[#590907] bg-[#E8D2B5]/25" : "border-[#A5A79B]/60"
                       }`}
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-block rounded-full bg-[#F1ECF6] px-3 py-0.5 text-xs font-extrabold text-[#641E35]">
+                          <span className="inline-block rounded-full border border-[#A5A79B]/50 bg-[#E8D2B5]/50 px-3 py-0.5 text-xs font-extrabold text-[#590907]">
                             {p.skillTaught}
                           </span>
-                          <span className="text-[11px] font-bold text-slate-400">{p.category}</span>
+                          <span className="text-[11px] font-bold text-[#5C534E]">{p.category}</span>
                         </div>
-                        <h3 className="text-lg font-extrabold text-slate-900">{p.title}</h3>
-                        <p className="text-sm text-slate-700">{p.whyItWorks}</p>
+                        <h3 className="text-lg font-extrabold text-[#2C2220]">{p.title}</h3>
+                        <p className="text-sm text-[#5C534E]">{p.whyItWorks}</p>
                       </div>
 
-                      <div className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-orange-900 flex items-center justify-between">
+                      <div className="rounded-xl border border-[#A5A79B]/50 bg-[#FAF6F0] px-3 py-2 text-xs font-extrabold text-[#590907] flex items-center justify-between">
                         <span>🔍 Explore Characters & Scenes</span>
                         <span>→</span>
                       </div>
@@ -649,28 +645,28 @@ export default function FunSkillPage() {
           )}
 
           {detailLoading && (
-            <div className="card text-center space-y-2 border-2 border-[#641E35]">
+            <div className="rounded-3xl border-2 border-[#590907] bg-white p-6 text-center space-y-2">
               <img src="/fuel.png" alt="Fuel analyzing" className="mx-auto h-12 w-12 animate-bounce rounded-full" />
-              <p className="text-sm font-extrabold text-[#641E35]">
+              <p className="text-sm font-extrabold text-[#590907]">
                 Exploring characters & moments in &ldquo;{selectedMovie}&rdquo;...
               </p>
             </div>
           )}
 
           {movieDetail && !detailLoading && (
-            <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D8CBDD] pb-4">
+            <div className="rounded-3xl border-2 border-[#590907] bg-white p-6 shadow-xl space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#A5A79B]/50 pb-4">
                 <div>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
                     Character Inspiration Breakdown
                   </span>
-                  <h3 className="text-2xl font-extrabold text-[#641E35]">{movieDetail.title}</h3>
-                  <p className="mt-1 text-sm text-slate-700">{movieDetail.overview}</p>
+                  <h3 className="font-serif text-2xl font-extrabold text-[#590907]">{movieDetail.title}</h3>
+                  <p className="mt-1 text-sm text-[#2C2220]">{movieDetail.overview}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMovieDetail(null)}
-                  className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                  className="rounded-full border border-[#A5A79B] bg-[#FAF6F0] px-3 py-1 text-xs font-bold text-[#590907]"
                 >
                   Close ✕
                 </button>
@@ -678,24 +674,24 @@ export default function FunSkillPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 {movieDetail.characterLessons.map((c, i) => (
-                  <div key={i} className="rounded-2xl bg-[#F1ECF6]/70 p-4 space-y-2 border border-[#D8CBDD]">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-extrabold text-slate-900">🎭 {c.characterName}</h4>
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#641E35]">
+                  <div key={i} className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-extrabold text-[#2C2220]">🎭 {c.characterName}</h4>
+                      <span className="rounded-full border border-[#A5A79B]/50 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#590907]">
                         {c.trait}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700">
+                    <p className="text-xs text-[#2C2220]">
                       <strong>Notice how they act:</strong> {c.sceneObservation}
                     </p>
-                    <p className="rounded-xl bg-white p-2.5 text-xs font-semibold text-slate-800">
+                    <p className="rounded-xl border border-[#A5A79B]/40 bg-white p-2.5 text-xs font-semibold text-[#590907]">
                       💡 <strong>Your Practice:</strong> {c.howToApply}
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl bg-orange-50 p-4 text-xs font-semibold text-orange-950">
+              <div className="rounded-2xl border border-[#A5A79B] bg-[#E8D2B5]/45 p-4 text-xs font-semibold text-[#2C2220]">
                 🎯 <strong>7-Day Real-Life Practice:</strong> {movieDetail.weeklyPractice}
               </div>
             </div>
