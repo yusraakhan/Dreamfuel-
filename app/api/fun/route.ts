@@ -10,13 +10,23 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { track, interest, weaknesses } = await req.json();
+    const body = await req.json();
+    const {
+      track,
+      interest,
+      weaknesses = [],
+      mediaLanguage = "Hindi & English",
+      genre = "Any",
+      favoriteMedia = "",
+      selectedTitle = "",
+    } = body;
 
     const ai = new GoogleGenAI({ apiKey });
-    const prompt =
-      track === "hobbies"
-        ? `You are Fuel in "Build Skills, Not a Business" mode for students. Recommend 4 high-ROI hobbies that cost strictly ₹0 (zero rupees) to start, tailored to a student interested in: "${interest || "creativity, logic, and communication"}".
-Return ONLY valid JSON matching this exact structure (no markdown):
+    let prompt = "";
+
+    if (track === "hobbies") {
+      prompt = `You are Fuel in "Build Skills, Not a Business" mode for students. Recommend 4 high-ROI hobbies that cost strictly ₹0 (zero rupees) to start, tailored to a student interested in: "${interest || "creativity, logic, and communication"}".
+Return ONLY valid JSON:
 {
   "headline": "Short inspiring 4-6 word title",
   "picks": [
@@ -28,26 +38,49 @@ Return ONLY valid JSON matching this exact structure (no markdown):
       "actionChallenge": "One specific 15-minute micro-challenge they can do today"
     }
   ]
-}`
-        : `You are Fuel, an empathetic soft-skill mentor who prescribes specific movies, TV series, and fictional books to fix real communication and personality struggles.
-The student shared these weaknesses / struggles: "${weaknesses || "Struggles to speak confidently, talks too fast or too much under pressure, and finds it hard to convince people"}".
-
-Recommend 4 specific, well-known Movies, TV Serials, or Fictional Books (mix of Indian and global titles) that directly target and heal these exact weaknesses.
-Return ONLY valid JSON matching this exact structure (no markdown):
+}`;
+    } else if (track === "media-detail" && selectedTitle) {
+      prompt = `You are Fuel, a soft-skill coach analyzing "${selectedTitle}" (${mediaLanguage}, ${genre}) for a student who wants to overcome these weaknesses: ${weaknesses.join(", ") || "confidence and communication"}.
+Break down how watching/reading "${selectedTitle}" builds those exact soft skills through specific characters and scenes.
+Return ONLY valid JSON:
 {
-  "headline": "Watch & Read These to Level Up Your Soft Skills",
+  "title": "${selectedTitle}",
+  "overview": "2 sentences on why this story is a masterclass for their specific weaknesses.",
+  "characterLessons": [
+    {
+      "characterName": "Exact character name",
+      "trait": "Soft skill they demonstrate (e.g. Controlled Silence, Calm Persuasion, Poker Face)",
+      "sceneObservation": "What this character does in a key moment and how they handle pressure/people",
+      "howToApply": "How the student can copy this exact behavior in college, interviews, or daily talks"
+    }
+  ],
+  "weeklyPractice": "One concrete 7-day real-world exercise inspired by this story"
+}`;
+    } else {
+      prompt = `You are Fuel, a smart soft-skill & personal growth mentor.
+A student shared:
+- Weaknesses they want to fix: ${weaknesses.length ? weaknesses.join(", ") : "Lack of confidence, overtalking, trouble convincing people"}
+- Preferred Language for Movies/Books/Shows: ${mediaLanguage}
+- Preferred Genre: ${genre}
+- Favorite Movies/Books/Series they already like (use this to match their taste!): ${favoriteMedia || "Not specified"}
+
+Recommend 4 specific Movies, Web Series, or Novels in ${mediaLanguage} (${genre} genre) that directly help fix those exact weaknesses.
+Return ONLY valid JSON:
+{
+  "headline": "Stories That Will Upgrade Your Soft Skills",
   "picks": [
     {
-      "title": "Movie / Book / TV Series Name",
-      "category": "Movie / Series",
-      "skillTaught": "Exact Weakness Fixed -> Skill Built (e.g., Over-talking -> Measured, Powerful Speech)",
-      "whyItWorks": "2 crisp sentences explaining which character or scene to observe and how it teaches them to overcome their exact weakness.",
-      "actionChallenge": "One specific real-life observation or mirror/conversation drill to practice right after watching/reading"
+      "title": "Exact Movie / Series / Book Name",
+      "category": "Movie / Series / Book",
+      "skillTaught": "Exact weaknesses fixed (e.g. Concise Speaking & Persuasion)",
+      "whyItWorks": "2 crisp sentences explaining what soft skills this title builds and why it fits their taste",
+      "actionChallenge": "Click to unlock character-by-character breakdown"
     }
   ]
 }`;
+    }
 
-    const models = [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-3.5-flash-lite"];
+    const models = [process.env.GEMINI_MODEL || "gemini-2.5-flash"];
     for (const model of models) {
       try {
         const res = await ai.models.generateContent({
@@ -60,9 +93,7 @@ Return ONLY valid JSON matching this exact structure (no markdown):
           .replace(/^```(?:json)?/i, "")
           .replace(/```$/, "");
         const parsed = JSON.parse(clean);
-        if (Array.isArray(parsed?.picks) && parsed.picks.length > 0) {
-          return NextResponse.json(parsed);
-        }
+        return NextResponse.json(parsed);
       } catch {
         continue;
       }

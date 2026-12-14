@@ -10,43 +10,65 @@ const HOBBY_CHIPS = [
   "Public speaking & debate",
 ];
 
-const WEAKNESS_CHIPS = [
-  "Confidently bol nahi pata (Low confidence)",
-  "Bahut zyada bol dete ho (Over-talking)",
-  "Expressions & emotions control nahi hote",
-  "Logon ko apni baat convince nahi kar pate",
-  "Stage fear / group mein bolne se hesitation",
-  "No nahi bol pate (People pleasing)",
-  "Nervousness mein jaldi-jaldi bolte ho",
-  "Overthinking before taking action",
+const WEAKNESS_OPTIONS = [
+  "Can't speak confidently in groups",
+  "Talk too much / struggle to stay concise",
+  "Can't control facial expressions or emotions",
+  "Struggle to convince or persuade people",
+  "Panic or overthink under pressure",
+  "Hard to say 'No' / set boundaries",
+  "Poor listening or reading the room",
 ];
+
+const LANGUAGES = ["English", "Hindi", "Urdu", "Hindi & English", "Korean", "Japanese (Anime)"];
+const GENRES = ["Any Genre", "Psychological Thriller", "Drama", "Mystery / Crime", "Comedy", "Sci-Fi / Fantasy", "Biographical"];
+
+type CharacterDetail = {
+  title: string;
+  overview: string;
+  characterLessons: {
+    characterName: string;
+    trait: string;
+    sceneObservation: string;
+    howToApply: string;
+  }[];
+  weeklyPractice: string;
+};
 
 export default function FunSkillPage() {
   const [track, setTrack] = useState<"hobbies" | "media">("media");
+
+  // Hobby track state
   const [interest, setInterest] = useState("");
-  const [selectedWeaknesses, setSelectedWeaknesses] = useState<string[]>([]);
-  const [customWeakness, setCustomWeakness] = useState("");
+
+  // Media track state
+  const [weaknesses, setWeaknesses] = useState<string[]>([]);
+  const [mediaLanguage, setMediaLanguage] = useState("Hindi & English");
+  const [genre, setGenre] = useState("Any Genre");
+  const [favoriteMedia, setFavoriteMedia] = useState("");
+
+  // Results state
   const [loading, setLoading] = useState(false);
   const [headline, setHeadline] = useState("");
   const [picks, setPicks] = useState<FunSkillPick[]>([]);
   const [error, setError] = useState("");
 
+  // Stage 2: Clicked movie detail state
+  const [selectedMovie, setSelectedMovie] = useState<string | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [movieDetail, setMovieDetail] = useState<CharacterDetail | null>(null);
+
   function toggleWeakness(w: string) {
-    setSelectedWeaknesses((prev) =>
+    setWeaknesses((prev) =>
       prev.includes(w) ? prev.filter((item) => item !== w) : [...prev, w].slice(0, 4)
     );
   }
 
-  async function fetchPicks(overrideHobby?: string) {
+  async function fetchPicks(overrideInterest?: string) {
     setLoading(true);
     setError("");
-
-    const combinedWeaknesses = [
-      ...selectedWeaknesses,
-      customWeakness.trim(),
-    ]
-      .filter(Boolean)
-      .join("; ");
+    setSelectedMovie(null);
+    setMovieDetail(null);
 
     try {
       const res = await fetch("/api/fun", {
@@ -54,13 +76,16 @@ export default function FunSkillPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           track,
-          interest: track === "hobbies" ? overrideHobby ?? interest : "",
-          weaknesses: track === "media" ? combinedWeaknesses : "",
+          interest: overrideInterest ?? interest,
+          weaknesses,
+          mediaLanguage,
+          genre,
+          favoriteMedia,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to generate.");
-      setHeadline(data.headline || "Your Skill Playground");
+      setHeadline(data.headline || "Recommended For You");
       setPicks(data.picks || []);
     } catch (err: any) {
       setError(err.message || "Something went wrong.");
@@ -69,13 +94,30 @@ export default function FunSkillPage() {
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (track === "media" && selectedWeaknesses.length === 0 && !customWeakness.trim()) {
-      setError("Please select at least one weakness or describe what you struggle with.");
-      return;
+  async function openMovieDetail(title: string) {
+    setSelectedMovie(title);
+    setDetailLoading(true);
+    setMovieDetail(null);
+    try {
+      const res = await fetch("/api/fun", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track: "media-detail",
+          selectedTitle: title,
+          weaknesses,
+          mediaLanguage,
+          genre,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not load character breakdown.");
+      setMovieDetail(data);
+    } catch (err: any) {
+      setError(err.message || "Could not load details.");
+    } finally {
+      setDetailLoading(false);
     }
-    fetchPicks();
   }
 
   return (
@@ -89,7 +131,7 @@ export default function FunSkillPage() {
           Build Skills, Not a Business
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-rose-100 sm:text-base">
-          Not ready to launch a startup yet? Tell Fuel what soft skills you struggle with to get targeted movies &amp; books that build those exact traits—or explore zero-cost high-ROI hobbies.
+          Tell Fuel what soft skills you struggle with and what stories you enjoy—get personalized movie & book recommendations, then click any title to study its characters.
         </p>
 
         {/* Track Toggle */}
@@ -99,7 +141,7 @@ export default function FunSkillPage() {
             onClick={() => {
               setTrack("media");
               setPicks([]);
-              setError("");
+              setMovieDetail(null);
             }}
             className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               track === "media"
@@ -107,14 +149,14 @@ export default function FunSkillPage() {
                 : "text-rose-100 hover:text-white"
             }`}
           >
-            🎬 Fix Soft Skills via Movies &amp; Books
+            🎬 Fix Weaknesses via Movies & Books
           </button>
           <button
             type="button"
             onClick={() => {
               setTrack("hobbies");
               setPicks([]);
-              setError("");
+              setMovieDetail(null);
             }}
             className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               track === "hobbies"
@@ -127,48 +169,95 @@ export default function FunSkillPage() {
         </div>
       </div>
 
-      {/* Input Card */}
-      <form onSubmit={handleSubmit} className="card space-y-4">
+      {/* Form Card */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          fetchPicks();
+        }}
+        className="card space-y-5"
+      >
         {track === "media" ? (
-          <div className="space-y-3">
-            <label className="label">
-              What communication or personality weakness do you want to improve? (Pick up to 4)
-            </label>
-
-            <div className="flex flex-wrap gap-2">
-              {WEAKNESS_CHIPS.map((w) => {
-                const active = selectedWeaknesses.includes(w);
-                return (
-                  <button
-                    key={w}
-                    type="button"
-                    onClick={() => toggleWeakness(w)}
-                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                      active
-                        ? "border-[#641E35] bg-[#641E35] text-white"
-                        : "border-[#D8CBDD] bg-[#F1ECF6] text-[#641E35] hover:border-[#641E35]"
-                    }`}
-                  >
-                    {active ? "✓ " : ""}{w}
-                  </button>
-                );
-              })}
+          <>
+            {/* Step A: Weaknesses */}
+            <div>
+              <span className="label">
+                1. Which soft-skill weaknesses do you want to improve? (Pick up to 4)
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {WEAKNESS_OPTIONS.map((w) => {
+                  const active = weaknesses.includes(w);
+                  return (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() => toggleWeakness(w)}
+                      className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                        active
+                          ? "border-[#641E35] bg-[#641E35] text-white"
+                          : "border-[#D8CBDD] bg-[#F1ECF6] text-[#641E35] hover:border-[#641E35]"
+                      }`}
+                    >
+                      {active ? "✓ " : ""}{w}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="pt-2">
-              <label className="label" htmlFor="customWeakness">
-                Describe your exact struggle in your own words (optional)
+            {/* Step B: Language & Genre */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="mediaLang">
+                  2. Preferred Language
+                </label>
+                <select
+                  id="mediaLang"
+                  value={mediaLanguage}
+                  onChange={(e) => setMediaLanguage(e.target.value)}
+                  className="input"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="label" htmlFor="genre">
+                  3. Preferred Genre
+                </label>
+                <select
+                  id="genre"
+                  value={genre}
+                  onChange={(e) => setGenre(e.target.value)}
+                  className="input"
+                >
+                  {GENRES.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Step C: Favorite Movies/Books */}
+            <div>
+              <label className="label" htmlFor="favMedia">
+                4. Your favorite movies, novels, or TV series (so Fuel matches your taste)
               </label>
-              <textarea
-                id="customWeakness"
-                rows={2}
+              <input
+                id="favMedia"
                 className="input"
-                placeholder="e.g. Interview ya presentation mein nervous hokar bahut fast bolne lagta hoon, ya face par tension saaf dikh jati hai..."
-                value={customWeakness}
-                onChange={(e) => setCustomWeakness(e.target.value)}
+                placeholder="e.g. 3 Idiots, Suits, Namal, Haalim, Panchayat, Death Note"
+                value={favoriteMedia}
+                onChange={(e) => setFavoriteMedia(e.target.value)}
               />
             </div>
-          </div>
+          </>
         ) : (
           <div className="space-y-3">
             <label className="label" htmlFor="interest">
@@ -203,35 +292,116 @@ export default function FunSkillPage() {
 
         <button type="submit" disabled={loading} className="btn-primary">
           {loading
-            ? "Fuel is finding the right stories for you..."
+            ? "Fuel is finding the best matches..."
             : track === "media"
-            ? "Recommend Movies & Books to Build These Skills ✨"
-            : "Find ₹0 High-ROI Hobbies ✨"}
+            ? "Recommend Movies & Books for Me 🎬"
+            : "Find ₹0 High-ROI Hobbies 🌱"}
         </button>
       </form>
 
-      {/* Results Grid */}
+      {/* Stage 2A: Recommended Movies / Hobbies Grid */}
       {picks.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-xl font-extrabold text-[#641E35]">{headline}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-extrabold text-[#641E35]">{headline}</h2>
+            {track === "media" && (
+              <span className="text-xs font-bold text-orange-600">
+                👆 Click any movie/book below to see character breakdown
+              </span>
+            )}
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
-            {picks.map((p, idx) => (
-              <div
-                key={idx}
-                className="card flex flex-col justify-between space-y-3 border border-[#D8CBDD]"
-              >
-                <div className="space-y-2">
-                  <span className="inline-block rounded-full bg-[#F1ECF6] px-3 py-0.5 text-xs font-extrabold text-[#641E35]">
-                    {p.skillTaught}
+            {picks.map((p, idx) => {
+              const isSelected = selectedMovie === p.title;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => track === "media" && openMovieDetail(p.title)}
+                  className={`card flex flex-col justify-between space-y-3 border transition ${
+                    track === "media"
+                      ? "cursor-pointer hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md"
+                      : ""
+                  } ${isSelected ? "border-2 border-[#641E35] bg-[#F1ECF6]/50" : "border-[#D8CBDD]"}`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block rounded-full bg-[#F1ECF6] px-3 py-0.5 text-xs font-extrabold text-[#641E35]">
+                        {p.skillTaught}
+                      </span>
+                      <span className="text-[11px] font-bold text-slate-400">{p.category}</span>
+                    </div>
+                    <h3 className="text-lg font-extrabold text-slate-900">{p.title}</h3>
+                    <p className="text-sm text-slate-700">{p.whyItWorks}</p>
+                  </div>
+
+                  {track === "media" ? (
+                    <div className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-orange-900 flex items-center justify-between">
+                      <span>🔍 Study Characters & Scenes</span>
+                      <span>→</span>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-orange-50 p-3 text-xs font-semibold text-orange-950">
+                      ⚡ <strong>Try Today:</strong> {p.actionChallenge}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Stage 2B: Character-by-Character Deep Dive Drawer/Card */}
+      {detailLoading && (
+        <div className="card text-center space-y-2 border-2 border-[#641E35]">
+          <img src="/fuel.png" alt="Fuel analyzing" className="mx-auto h-12 w-12 animate-bounce rounded-full" />
+          <p className="text-sm font-extrabold text-[#641E35]">
+            Analyzing characters & scenes in &ldquo;{selectedMovie}&rdquo;...
+          </p>
+        </div>
+      )}
+
+      {movieDetail && !detailLoading && (
+        <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D8CBDD] pb-4">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
+                Character Soft-Skill Breakdown
+              </span>
+              <h3 className="text-2xl font-extrabold text-[#641E35]">{movieDetail.title}</h3>
+              <p className="mt-1 text-sm text-slate-700">{movieDetail.overview}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMovieDetail(null)}
+              className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+            >
+              Close ✕
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {movieDetail.characterLessons.map((c, i) => (
+              <div key={i} className="rounded-2xl bg-[#F1ECF6]/70 p-4 space-y-2 border border-[#D8CBDD]">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-extrabold text-slate-900">🎭 {c.characterName}</h4>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#641E35]">
+                    {c.trait}
                   </span>
-                  <h3 className="text-lg font-extrabold text-slate-900">{p.title}</h3>
-                  <p className="text-sm text-slate-700">{p.whyItWorks}</p>
                 </div>
-                <div className="rounded-xl bg-orange-50 p-3 text-xs font-semibold text-orange-950">
-                  ⚡ <strong>Practice Drill:</strong> {p.actionChallenge}
-                </div>
+                <p className="text-xs text-slate-700">
+                  <strong>Watch how they act:</strong> {c.sceneObservation}
+                </p>
+                <p className="rounded-xl bg-white p-2.5 text-xs font-semibold text-slate-800">
+                  💡 <strong>Your Move:</strong> {c.howToApply}
+                </p>
               </div>
             ))}
+          </div>
+
+          <div className="rounded-2xl bg-orange-50 p-4 text-xs font-semibold text-orange-950">
+            🎯 <strong>7-Day Real-Life Practice:</strong> {movieDetail.weeklyPractice}
           </div>
         </div>
       )}
