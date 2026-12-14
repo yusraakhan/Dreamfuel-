@@ -13,9 +13,9 @@ import {
 
 const LANGS = {
   English: "en-IN",
+  Hinglish: "en-IN",
   Hindi: "hi-IN",
   Urdu: "ur-PK",
-  Marathi: "mr-IN",
 } as const;
 
 type LangKey = keyof typeof LANGS;
@@ -37,13 +37,12 @@ const SKILL_OPTIONS = [
   "Public speaking",
 ];
 
-const LOADING_MESSAGES = [
-  "Studying your skills...",
-  "Finding the best ideas for you...",
-  "Planning your budget...",
-  "Building your weekly schedule...",
-  "Checking market trends...",
-  "Writing your action plan...",
+const CUTE_THOUGHTS = [
+  { tag: "Sparking ideas", text: "Every big founder started with one tiny step—let's map yours ✨" },
+  { tag: "Budget check", text: "Stretching every rupee so your wallet stays happy 💸" },
+  { tag: "Time magic", text: "Fitting startup hustle neatly around classes & chai breaks ☕" },
+  { tag: "Trend radar", text: "Scouting what real customers actually love right now 🔍" },
+  { tag: "Fueling up", text: "Polishing your 8-week blueprint—almost ready to launch 🚀" },
 ];
 
 export default function Onboarding() {
@@ -113,10 +112,11 @@ export default function Onboarding() {
     if (!form.goal) return setError("Please choose a goal.");
 
     setLoading(true);
+    setMsgIndex(0);
 
     const timer = setInterval(
-      () => setMsgIndex((i) => (i + 1) % LOADING_MESSAGES.length),
-      2500
+      () => setMsgIndex((i) => (i + 1) % CUTE_THOUGHTS.length),
+      2200
     );
 
     try {
@@ -145,14 +145,38 @@ export default function Onboarding() {
   }
 
   if (loading) {
+    const current = CUTE_THOUGHTS[msgIndex];
+    const progress = Math.min(95, (msgIndex + 1) * 19);
+
     return (
-      <div className="card mx-auto mt-6 max-w-md text-center sm:mt-10">
-        <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[var(--sage-light)] border-t-[var(--maroon)]" />
-        <p className="text-lg font-semibold text-[var(--foreground)]">
-          {LOADING_MESSAGES[msgIndex]}
+      <div className="mx-auto mt-8 max-w-md rounded-3xl border border-[#D8CBDD] bg-white p-7 text-center shadow-xl sm:mt-12">
+        <div className="relative mx-auto mb-4 h-20 w-20">
+          <span className="absolute inset-0 animate-ping rounded-full bg-orange-200 opacity-50" />
+          <img
+            src="/fuel.png"
+            alt="Fuel crafting your roadmap"
+            className="relative h-20 w-20 rounded-full border-2 border-[#641E35] bg-orange-50 object-cover shadow"
+          />
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#641E35]">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-orange-500" />
+          {current.tag}
+        </span>
+
+        <p className="mt-3 text-base font-bold text-slate-900 sm:text-lg transition-all duration-300">
+          {current.text}
         </p>
-        <p className="mt-1 text-sm text-[var(--grey-warm)]">
-          This usually takes 15 to 40 seconds.
+
+        <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[#F1ECF6]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#641E35] to-orange-500 transition-all duration-500"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <p className="mt-2.5 text-xs text-slate-500">
+          Crafting your {language} plan — hang tight!
         </p>
       </div>
     );
@@ -161,27 +185,27 @@ export default function Onboarding() {
   return (
     <form
       onSubmit={onSubmit}
-      className="card mx-auto w-full max-w-2xl space-y-6 sm:space-y-7"
+      className="mx-auto w-full max-w-2xl space-y-6 px-1 sm:space-y-7 sm:px-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-extrabold text-[var(--maroon)] sm:text-3xl">
+          <h1 className="text-2xl font-extrabold sm:text-3xl">
             Tell us about you
           </h1>
-          <p className="mt-2 text-sm text-[var(--grey-warm)] sm:text-base">
+          <p className="mt-2 text-sm text-slate-600 sm:text-base">
             The more honest you are, the better your roadmap.
           </p>
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold uppercase text-[var(--grey-warm)]" htmlFor="lang">
+          <label className="mb-1 block text-xs font-bold uppercase text-slate-500" htmlFor="lang">
             Language
           </label>
           <select
             id="lang"
             value={language}
             onChange={(e) => setLanguage(e.target.value as LangKey)}
-            className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm font-semibold text-[var(--maroon)] focus:outline-none focus:ring-2 focus:ring-[var(--maroon)]"
+            className="rounded-xl border border-[#D8CBDD] bg-white px-3 py-2 text-sm font-semibold text-[#641E35] focus:outline-none focus:ring-2 focus:ring-[#641E35]"
           >
             {(Object.keys(LANGS) as LangKey[]).map((l) => (
               <option key={l} value={l}>
@@ -202,7 +226,9 @@ export default function Onboarding() {
             id="name"
             className="input"
             value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, name: e.target.value })
+            }
             maxLength={50}
           />
         </div>
@@ -218,14 +244,18 @@ export default function Onboarding() {
             max={40}
             className="input"
             value={form.age}
-            onChange={(e) => setForm({ ...form, age: e.target.value })}
+            onChange={(e) =>
+              setForm({ ...form, age: e.target.value })
+            }
           />
         </div>
       </div>
 
       {/* Skills */}
       <div>
-        <span className="label">Skills and hobbies (pick up to 8)</span>
+        <span className="label">
+          Skills and hobbies (pick up to 8)
+        </span>
 
         <div className="flex flex-wrap gap-2">
           {SKILL_OPTIONS.map((s) => {
@@ -236,10 +266,10 @@ export default function Onboarding() {
                 type="button"
                 key={s}
                 onClick={() => toggleSkill(s)}
-                className={`rounded-full border px-3 py-2 text-sm font-semibold transition sm:px-4 ${
+                className={`rounded-full border px-3 py-2.5 text-sm font-semibold transition sm:px-4 ${
                   on
-                    ? "border-[var(--maroon)] bg-[var(--maroon)] text-white"
-                    : "border-[var(--sage)] bg-[var(--sage-light)] text-[var(--sage-dark)] hover:border-[var(--maroon)] hover:text-[var(--maroon)]"
+                    ? "border-[#641E35] bg-[#641E35] text-white"
+                    : "border-[#D8CBDD] bg-[#F1ECF6] text-[#641E35] hover:border-[#641E35]"
                 }`}
               >
                 {s}
@@ -258,7 +288,7 @@ export default function Onboarding() {
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
               listening
                 ? "animate-pulse bg-red-600 text-white"
-                : "border border-[var(--sage)] bg-[var(--sage-light)] text-[var(--maroon)] hover:bg-[var(--maroon)] hover:text-white"
+                : "bg-[#F1ECF6] text-[#641E35] ring-1 ring-[#D8CBDD] hover:bg-[#641E35] hover:text-white"
             }`}
           >
             🎤 {listening ? "Listening..." : `Speak (${language})`}
@@ -270,9 +300,11 @@ export default function Onboarding() {
           className="input mt-1.5"
           rows={3}
           maxLength={500}
-          placeholder="e.g. I paint portraits and want to sell prints and tote bags"
+          placeholder="e.g. I make anime fan art and want to sell prints to my classmates"
           value={form.extra}
-          onChange={(e) => setForm({ ...form, extra: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, extra: e.target.value })
+          }
         />
       </div>
 
@@ -281,25 +313,27 @@ export default function Onboarding() {
         <span className="label">Starting budget</span>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(Object.keys(BUDGET_LABELS) as UserInput["budget"][]).map((b) => (
-            <label
-              key={b}
-              className={`flex min-w-0 cursor-pointer items-start rounded-xl border p-3 text-sm font-semibold transition ${
-                form.budget === b
-                  ? "border-[var(--maroon)] bg-[var(--sage-light)] text-[var(--maroon)]"
-                  : "border-[var(--border)] bg-white text-[var(--foreground)]"
-              }`}
-            >
-              <input
-                type="radio"
-                name="budget"
-                className="mr-2 mt-0.5 accent-[var(--maroon)]"
-                checked={form.budget === b}
-                onChange={() => setForm({ ...form, budget: b })}
-              />
-              <span>{BUDGET_LABELS[b]}</span>
-            </label>
-          ))}
+          {(Object.keys(BUDGET_LABELS) as UserInput["budget"][]).map(
+            (b) => (
+              <label
+                key={b}
+                className={`flex min-w-0 cursor-pointer items-start rounded-xl border p-3 text-sm font-semibold transition ${
+                  form.budget === b
+                    ? "border-[#641E35] bg-[#F1ECF6] text-[#641E35]"
+                    : "border-[#D8CBDD] bg-white"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="budget"
+                  className="mr-2 mt-0.5 accent-[#641E35]"
+                  checked={form.budget === b}
+                  onChange={() => setForm({ ...form, budget: b })}
+                />
+                <span>{BUDGET_LABELS[b]}</span>
+              </label>
+            )
+          )}
         </div>
       </div>
 
@@ -307,7 +341,9 @@ export default function Onboarding() {
       <div>
         <label className="label" htmlFor="hours">
           Free hours per week for this:{" "}
-          <span className="text-[var(--maroon)]">{form.hoursPerWeek}</span>
+          <span className="text-[#641E35]">
+            {form.hoursPerWeek}
+          </span>
         </label>
 
         <input
@@ -315,14 +351,17 @@ export default function Onboarding() {
           type="range"
           min={1}
           max={30}
-          className="w-full accent-[var(--maroon)]"
+          className="w-full accent-[#641E35]"
           value={form.hoursPerWeek}
           onChange={(e) =>
-            setForm({ ...form, hoursPerWeek: Number(e.target.value) })
+            setForm({
+              ...form,
+              hoursPerWeek: Number(e.target.value),
+            })
           }
         />
 
-        <p className="text-xs text-[var(--grey-warm)]">
+        <p className="text-xs text-slate-500">
           Be realistic. Keep time for study, rest and friends.
         </p>
       </div>
@@ -332,35 +371,42 @@ export default function Onboarding() {
         <span className="label">Your goal</span>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {(Object.keys(GOAL_LABELS) as UserInput["goal"][]).map((g) => (
-            <label
-              key={g}
-              className={`flex min-w-0 cursor-pointer items-start rounded-xl border p-3 text-sm font-semibold transition ${
-                form.goal === g
-                  ? "border-[var(--maroon)] bg-[var(--sage-light)] text-[var(--maroon)]"
-                  : "border-[var(--border)] bg-white text-[var(--foreground)]"
-              }`}
-            >
-              <input
-                type="radio"
-                name="goal"
-                className="mr-2 mt-0.5 accent-[var(--maroon)]"
-                checked={form.goal === g}
-                onChange={() => setForm({ ...form, goal: g })}
-              />
-              <span>{GOAL_LABELS[g]}</span>
-            </label>
-          ))}
+          {(Object.keys(GOAL_LABELS) as UserInput["goal"][]).map(
+            (g) => (
+              <label
+                key={g}
+                className={`flex min-w-0 cursor-pointer items-start rounded-xl border p-3 text-sm font-semibold transition ${
+                  form.goal === g
+                    ? "border-[#641E35] bg-[#F1ECF6] text-[#641E35]"
+                    : "border-[#D8CBDD] bg-white"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="goal"
+                  className="mr-2 mt-0.5 accent-[#641E35]"
+                  checked={form.goal === g}
+                  onChange={() => setForm({ ...form, goal: g })}
+                />
+                <span>{GOAL_LABELS[g]}</span>
+              </label>
+            )
+          )}
         </div>
       </div>
 
+      {/* Error */}
       {error && (
         <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">
           {error}
         </p>
       )}
 
-      <button type="submit" className="btn-primary w-full text-base sm:text-lg">
+      {/* Submit */}
+      <button
+        type="submit"
+        className="btn-primary w-full text-base sm:text-lg"
+      >
         Generate my roadmap →
       </button>
     </form>

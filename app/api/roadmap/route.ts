@@ -11,7 +11,7 @@ function rateLimited(ip: string): boolean {
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > 5;
+  return recent.length > 8;
 }
 
 function parseJson(text: string): unknown {
@@ -23,7 +23,7 @@ function parseJson(text: string): unknown {
   return JSON.parse(cleaned);
 }
 
-const ALLOWED_LANGS = new Set(["English", "Hindi", "Urdu","Marathi"]);
+const ALLOWED_LANGS = new Set(["English", "Hinglish", "Hindi", "Urdu"]);
 
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -52,14 +52,19 @@ export async function POST(req: Request) {
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
 
   const ai = new GoogleGenAI({ apiKey });
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const modelsToTry = [primaryModel, "gemini-2.5-flash"];
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const modelsToTry = Array.from(new Set([primaryModel, "gemini-2.5-flash"]));
 
   const basePrompt = buildPrompt(checked.data);
-  const prompt =
-    language === "English"
-      ? basePrompt
-      : `${basePrompt}\n\nIMPORTANT LANGUAGE INSTRUCTION:\nWrite the ENTIRE roadmap (all text values inside every JSON field) in ${language}. Keep all JSON keys strictly in English so the structure remains valid.`;
+
+  let langInstruction = "";
+  if (language === "Hinglish") {
+    langInstruction = `\n\nIMPORTANT LANGUAGE INSTRUCTION:\nWrite the ENTIRE roadmap (all text values inside every JSON field) in friendly, natural Hinglish (everyday Hindi mixed with English written in English/Roman letters, e.g., "Apne top 2 items bake karke doston ko taste karwao"). Keep all JSON keys strictly in English.`;
+  } else if (language !== "English") {
+    langInstruction = `\n\nIMPORTANT LANGUAGE INSTRUCTION:\nWrite the ENTIRE roadmap (all text values inside every JSON field) in ${language}. Keep all JSON keys strictly in English so the structure remains valid.`;
+  }
+
+  const prompt = `${basePrompt}${langInstruction}`;
 
   let lastProblem = "The AI service is temporarily busy. Please click Generate again.";
   for (let attempt = 0; attempt < modelsToTry.length; attempt++) {
@@ -68,7 +73,10 @@ export async function POST(req: Request) {
       const res = await ai.models.generateContent({
         model: currentModel,
         contents: prompt,
-        config: { responseMimeType: "application/json", temperature: 0.7 },
+        config: {
+          responseMimeType: "application/json",
+          temperature: 0.6,
+        },
       });
 
       const parsed = parseJson(res.text ?? "");
@@ -85,7 +93,7 @@ export async function POST(req: Request) {
       console.error(`Gemini attempt (${currentModel}) failed:`, err?.message ?? err);
       if (err?.status === 503 || err?.code === 503) {
         lastProblem = "AI servers are busy right now. Please wait 5 seconds and click Generate again.";
-        continue; // automatically tries gemini-2.5-flash on the next loop!
+        continue;
       }
       if (err?.status === 429) {
         return NextResponse.json(
