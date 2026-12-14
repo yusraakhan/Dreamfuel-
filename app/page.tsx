@@ -186,9 +186,86 @@ export default function HomePage() {
           <Link href="/onboarding" className="btn-primary">
             Build My Roadmap
           </Link>
+          <Link href="/aptitude" className="btn-secondary">
+            Take Aptitude Test
+          </Link>
           <a href="#starting-modes" className="btn-secondary">
             Explore Starting Modes
           </a>
+        </div>
+      </section>
+
+      {/* NEW: Explore All Dreamfuel Tools (Added cleanly without removing Humaira's sections) */}
+      <section className="mx-auto max-w-5xl rounded-3xl border border-[var(--border)] bg-white px-6 py-10 shadow-sm">
+        <div className="mb-6 text-center">
+          <span className="inline-block rounded-full border border-[var(--sage)] bg-[var(--sage-light)] px-3.5 py-1 text-xs font-bold text-[var(--sage-dark)]">
+            Complete Growth Ecosystem
+          </span>
+          <h2 className="mt-2 font-serif text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+            Start Where You Are Today
+          </h2>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <Link
+            href="/aptitude"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--maroon)] hover:shadow-md"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--sage-light)] text-lg">
+                🧭
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold text-[var(--maroon)]">
+                Skill Discovery Test
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--foreground)]">
+                Not sure what suits you? Take a 2-minute psychometric quiz to uncover your strengths and auto-fill your roadmap.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[var(--maroon)] group-hover:underline">
+              Discover My Strengths →
+            </span>
+          </Link>
+
+          <Link
+            href="/onboarding"
+            className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--maroon)] bg-[var(--maroon)] p-5 text-[var(--surface)] shadow-sm transition hover:opacity-95"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-lg">
+                🚀
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold">
+                AI Roadmap Builder
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--surface-alt)]">
+                Build a custom 8-week business plan in English, Hinglish, Hindi, or Urdu—starting from ₹0 budget.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[#E8D2B5] group-hover:underline">
+              Build My Roadmap →
+            </span>
+          </Link>
+
+          <Link
+            href="/fun"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--maroon)] hover:shadow-md"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--sage-light)] text-lg">
+                🎬
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold text-[var(--maroon)]">
+                Skill Lab (No Business Needed)
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--foreground)]">
+                Browse 5 vaults of ₹0 high-ROI hobbies or fix communication &amp; confidence gaps using curated movies and books.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[var(--maroon)] group-hover:underline">
+              Explore Skill Lab →
+            </span>
+          </Link>
         </div>
       </section>
 
