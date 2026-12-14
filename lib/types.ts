@@ -63,3 +63,24 @@ export const GOAL_LABELS: Record<UserInput["goal"], string> = {
   full_business: "Build a full business",
   learn: "Learn and explore",
 };
+// --- Added for Yusra's AI Modes & Aptitude ---
+export type AptitudeDimension = "Creative" | "Analytical" | "Persuasion" | "Builder" | "Operations";
+
+export type AptitudeResult = {
+  topStrengths: AptitudeDimension[];
+  scores: Record<AptitudeDimension, number>;
+  recommendedSkills: string[];
+  personaTitle: string;
+  summary: string;
+  completedAt: string;
+};
+
+export type FuelMode = "coach" | "social" | "competitor";
+
+export type FunSkillPick = {
+  title: string;
+  category: "Zero-Cost Hobby" | "Movie / Series" | "Book / Story";
+  skillTaught: string;
+  whyItWorks: string;
+  actionChallenge: string;
+};

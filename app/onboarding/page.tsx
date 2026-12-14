@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { saveRoadmap } from "@/lib/storage";
 import { useVoice } from "@/lib/useVoice";
 import {
@@ -62,6 +62,26 @@ export default function Onboarding() {
   const [loading, setLoading] = useState(false);
   const [msgIndex, setMsgIndex] = useState(0);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("dreamfuel_aptitude");
+      if (!raw) return;
+      const apt = JSON.parse(raw);
+      if (Array.isArray(apt?.recommendedSkills)) {
+        const valid = apt.recommendedSkills.filter((s: string) =>
+          SKILL_OPTIONS.includes(s)
+        );
+        if (valid.length > 0) {
+          setForm((f) => ({
+            ...f,
+            skills: f.skills.length > 0 ? f.skills : valid,
+            extra: f.extra || `Aptitude Archetype: ${apt.personaTitle}`,
+          }));
+        }
+      }
+    } catch {}
+  }, []);
 
   const { start: startVoice, listening } = useVoice((spoken) => {
     setForm((f) => ({
