@@ -280,7 +280,7 @@ export default function FunSkillPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
-      {/* Hero Banner: Deep Burgundy #590907 with Warm Cream Beige #E8D2B5 */}
+      {/* Hero Banner */}
       <div className="rounded-3xl border border-[#3E0605] bg-[#590907] p-6 text-[#FAF6F0] shadow-xl sm:p-8">
         <span className="inline-block rounded-full border border-[#A5A79B]/50 bg-white/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#E8D2B5]">
           Skill Lab · Pure Personal Growth
@@ -314,7 +314,7 @@ export default function FunSkillPage() {
                 : "text-[#E8D2B5] hover:bg-white/10"
             }`}
           >
-            🎬 Soft Skills via Movies & Books
+            🎬 Soft Skills with Vibe
           </button>
         </div>
       </div>
@@ -608,7 +608,7 @@ export default function FunSkillPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-serif text-xl font-extrabold text-[#590907]">{headline}</h2>
                 <span className="text-xs font-bold text-[#590907]">
-                  👆 Click any movie/book below to explore character lessons
+                  👆 Click below to unlock character breakdowns & lessons
                 </span>
               </div>
 
@@ -634,10 +634,13 @@ export default function FunSkillPage() {
                         <p className="text-sm text-[#5C534E]">{p.whyItWorks}</p>
                       </div>
 
-                      <div className="rounded-xl border border-[#A5A79B]/50 bg-[#FAF6F0] px-3 py-2 text-xs font-extrabold text-[#590907] flex items-center justify-between">
-                        <span>🔍 Explore Characters & Scenes</span>
+                      <button
+                        type="button"
+                        className="w-full rounded-xl border border-[#A5A79B]/50 bg-[#FAF6F0] px-3 py-2.5 text-xs font-extrabold text-[#590907] flex items-center justify-between hover:bg-[#E8D2B5]/30"
+                      >
+                        <span>🎭 Character Breakdown & Lessons</span>
                         <span>→</span>
-                      </div>
+                      </button>
                     </div>
                   );
                 })}
