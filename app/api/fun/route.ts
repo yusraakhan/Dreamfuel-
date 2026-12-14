@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { track, interest, favoriteMedia } = await req.json();
+    const { track, interest, weaknesses } = await req.json();
 
     const ai = new GoogleGenAI({ apiKey });
     const prompt =
@@ -29,29 +29,31 @@ Return ONLY valid JSON matching this exact structure (no markdown):
     }
   ]
 }`
-        : `You are Fuel teaching real-world soft skills through fiction, movies, books, and TV serials. The student loves: "${favoriteMedia || "3 Idiots and Harry Potter"}".
-Extract 4 practical soft-skill lessons from specific characters or scenes in that media (or closely related classics if none given).
+        : `You are Fuel, an empathetic soft-skill mentor who prescribes specific movies, TV series, and fictional books to fix real communication and personality struggles.
+The student shared these weaknesses / struggles: "${weaknesses || "Struggles to speak confidently, talks too fast or too much under pressure, and finds it hard to convince people"}".
+
+Recommend 4 specific, well-known Movies, TV Serials, or Fictional Books (mix of Indian and global titles) that directly target and heal these exact weaknesses.
 Return ONLY valid JSON matching this exact structure (no markdown):
 {
-  "headline": "Soft Skills Hidden in Your Favorite Stories",
+  "headline": "Watch & Read These to Level Up Your Soft Skills",
   "picks": [
     {
-      "title": "Movie / Book / Character Moment",
+      "title": "Movie / Book / TV Series Name",
       "category": "Movie / Series",
-      "skillTaught": "Soft skill (e.g., Calm Under Pressure, Ethical Persuasion, Storytelling)",
-      "whyItWorks": "2 crisp sentences connecting that story scene to real college, teamwork, or workplace situations",
-      "actionChallenge": "One small real-world habit to practice this week"
+      "skillTaught": "Exact Weakness Fixed -> Skill Built (e.g., Over-talking -> Measured, Powerful Speech)",
+      "whyItWorks": "2 crisp sentences explaining which character or scene to observe and how it teaches them to overcome their exact weakness.",
+      "actionChallenge": "One specific real-life observation or mirror/conversation drill to practice right after watching/reading"
     }
   ]
 }`;
 
-    const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    const models = [process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-3.5-flash-lite"];
     for (const model of models) {
       try {
         const res = await ai.models.generateContent({
           model,
           contents: prompt,
-          config: { responseMimeType: "application/json", temperature: 0.75 },
+          config: { responseMimeType: "application/json", temperature: 0.7 },
         });
         const clean = (res.text ?? "")
           .trim()
