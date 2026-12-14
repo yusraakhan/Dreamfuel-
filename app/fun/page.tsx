@@ -3,25 +3,183 @@
 import { useState } from "react";
 import type { FunSkillPick } from "@/lib/types";
 
-const HOBBY_CHIPS = [
-  "Storytelling & writing",
-  "Logic & problem solving",
-  "Design & visual aesthetics",
-  "Public speaking & debate",
+type HobbyCard = {
+  title: string;
+  section: "Physical" | "Intellectual" | "Professional" | "Social" | "Creative";
+  superpower: string;
+  brainScience: string;
+  starterGuide: string;
+  sevenDayChallenge: string;
+};
+
+const CURATED_HOBBIES: HobbyCard[] = [
+  // 1. Physical Hobbies
+  {
+    title: "Calisthenics & Bodyweight Flow",
+    section: "Physical",
+    superpower: "Unshakeable Discipline & Posture",
+    brainScience: "Builds mind-body poise and calm breathing so you stay grounded during presentations and busy weeks.",
+    starterGuide: "Clear a small floor space at home; begin with 15 mins of push-up progressions, planks, and mobility stretches.",
+    sevenDayChallenge: "Complete 15 minutes each morning before checking notifications for 7 days.",
+  },
+  {
+    title: "Running / Brisk Rhythm Walks",
+    section: "Physical",
+    superpower: "Mental Endurance & Clarity",
+    brainScience: "Steady outdoor movement sparks fresh ideas and clears mental clutter naturally.",
+    starterGuide: "Put on comfortable shoes and take a 20-minute brisk walk or light jog in your neighbourhood.",
+    sevenDayChallenge: "Enjoy 20 minutes of outdoor movement 5 times this week and note 1 fresh idea afterward.",
+  },
+  {
+    title: "Dance / Freestyle Movement",
+    section: "Physical",
+    superpower: "Body Language & Stage Confidence",
+    brainScience: "Helps you own your space with natural rhythm, expressiveness, and ease.",
+    starterGuide: "Pick one 30-second choreography or groove tutorial on YouTube and practice in your room.",
+    sevenDayChallenge: "Learn one short combo and notice how much lighter and more confident your posture feels.",
+  },
+
+  // 2. Intellectual Hobbies
+  {
+    title: "Chess & Tactical Pattern Puzzles",
+    section: "Intellectual",
+    superpower: "Strategic Foresight & Patience",
+    brainScience: "Sharpens calm decision-making—training you to think 3 moves ahead in conversations and projects.",
+    starterGuide: "Solve free daily puzzles on Lichess.org for 10 minutes with a cup of tea.",
+    sevenDayChallenge: "Complete 10 thoughtful puzzles daily without rushing a single move.",
+  },
+  {
+    title: "Human Nature & Psychology Reading",
+    section: "Intellectual",
+    superpower: "Understanding Perspectives & Clarity",
+    brainScience: "Understanding how people think and what motivates them makes you empathetic, observant, and persuasive.",
+    starterGuide: "Read library chapters or free essays on decision-making, storytelling, and emotional intelligence.",
+    sevenDayChallenge: "Jot down 1 interesting insight about human behavior you notice in books or conversations each day.",
+  },
+  {
+    title: "Learning a New Language",
+    section: "Intellectual",
+    superpower: "Cognitive Flexibility & Empathy",
+    brainScience: "Expands memory and trains you to listen closely to tone, nuance, and cultural context.",
+    starterGuide: "Use free audio lessons and write 10 useful everyday phrases in a pocket notebook.",
+    sevenDayChallenge: "Record a 2-minute self-introduction in your new language by Day 7.",
+  },
+
+  // 3. Professional Hobbies
+  {
+    title: "Storytelling & Micro-Writing",
+    section: "Professional",
+    superpower: "Persuasion & Magnetic Communication",
+    brainScience: "Great stories turn simple ideas into memorable messages that connect with any audience.",
+    starterGuide: "Open Notes and craft one 150-word story from an everyday observation.",
+    sevenDayChallenge: "Write 5 short stories or thoughtful reflections this week.",
+  },
+  {
+    title: "Public Speaking & 60-Second Pitches",
+    section: "Professional",
+    superpower: "Executive Presence & Poise",
+    brainScience: "Using calm pauses instead of rushing gives your voice warmth, clarity, and authority.",
+    starterGuide: "Prop up your phone and explain your favorite topic clearly in 60 seconds.",
+    sevenDayChallenge: "Practice one 60-second talk daily, focusing on steady pacing and relaxed expressions.",
+  },
+  {
+    title: "Building a Passion Mini-Project",
+    section: "Professional",
+    superpower: "Creative Ownership & Portfolio",
+    brainScience: "Turning an idea into something real—even small—builds lasting self-belief.",
+    starterGuide: "Use free tools like Canva, Notion, or GitHub to create a mini-guide, design pack, or web page.",
+    sevenDayChallenge: "Share one finished mini-creation with a friend or mentor by Sunday.",
+  },
+
+  // 4. Social Hobbies
+  {
+    title: "Reading the Room & Mindful Listening",
+    section: "Social",
+    superpower: "High Social Awareness",
+    brainScience: "Noticing group energy, body cues, and pauses helps you respond thoughtfully and connect deeply.",
+    starterGuide: "In your next group chat, focus on asking one thoughtful follow-up question before sharing your view.",
+    sevenDayChallenge: "Practice a calm 2-second pause before replying in conversations this week.",
+  },
+  {
+    title: "Debate Circles & Constructive Dialogue",
+    section: "Social",
+    superpower: "Calm Negotiation & Healthy Boundaries",
+    brainScience: "Trains you to present your point respectfully and handle differing opinions with ease.",
+    starterGuide: "Join a college discussion group or map both sides of an interesting topic on paper.",
+    sevenDayChallenge: "Practice voicing your preference politely in one everyday group decision.",
+  },
+  {
+    title: "Event Volunteering & Community Hosting",
+    section: "Social",
+    superpower: "Warm Networking & Composure",
+    brainScience: "Coordinating live activities builds natural leadership and adaptability.",
+    starterGuide: "Help organize one segment of a college fest, workshop, or community event.",
+    sevenDayChallenge: "Start a friendly conversation with 3 new peers this week.",
+  },
+
+  // 5. Creative / Perspective Hobbies
+  {
+    title: "Sketching & Visual Observation",
+    section: "Creative",
+    superpower: "Heightened Perception (Noticing Subtle Details)",
+    brainScience: "Drawing trains your eyes to spot light, angles, and creative possibilities others walk right past.",
+    starterGuide: "Take any pen and notebook; sketch a coffee cup, hand, or window shadow for 10 minutes.",
+    sevenDayChallenge: "Fill 7 small pages with relaxed 10-minute observation sketches.",
+  },
+  {
+    title: "Expressive Journaling",
+    section: "Creative",
+    superpower: "Emotional Balance & Self-Reflection",
+    brainScience: "Putting thoughts onto paper brings clarity, calm, and deeper self-understanding.",
+    starterGuide: "Write 3 free-flowing pages each evening purely for yourself.",
+    sevenDayChallenge: "Write a 5-minute reflection + 1 highlight every night for 7 days.",
+  },
+  {
+    title: "Experimental Cooking & Baking",
+    section: "Creative",
+    superpower: "Sensory Focus & Joyful Flow",
+    brainScience: "A hands-on, screen-free creative outlet done purely for personal joy and relaxation.",
+    starterGuide: "Try a fresh twist on a simple snack or dessert using ingredients already in your kitchen.",
+    sevenDayChallenge: "Prepare and plate one dish this week purely for the joy of creating.",
+  },
 ];
 
-const WEAKNESS_OPTIONS = [
-  "Can't speak confidently in groups",
-  "Talk too much / struggle to stay concise",
-  "Can't control facial expressions or emotions",
-  "Struggle to convince or persuade people",
-  "Panic or overthink under pressure",
-  "Hard to say 'No' / set boundaries",
-  "Poor listening or reading the room",
+const SECTIONS: HobbyCard["section"][] = [
+  "Physical",
+  "Intellectual",
+  "Professional",
+  "Social",
+  "Creative",
+];
+
+const SECTION_META: Record<HobbyCard["section"], { icon: string; tagline: string }> = {
+  Physical: { icon: "🏃", tagline: "Build stamina, posture & daily rhythm" },
+  Intellectual: { icon: "🧠", tagline: "Sharpen strategic thinking & human insight" },
+  Professional: { icon: "💼", tagline: "Grow your voice, storytelling & craft" },
+  Social: { icon: "🤝", tagline: "Master listening, negotiation & connection" },
+  Creative: { icon: "🎨", tagline: "Deepen perception & joyful self-expression" },
+};
+
+const CHALLENGE_OPTIONS = [
+  "Speaking confidently in group discussions",
+  "Keeping my thoughts concise and structured",
+  "Staying calm and composed with facial expressions",
+  "Convincing and inspiring people around me",
+  "Staying steady and focused under pressure",
+  "Setting healthy boundaries politely",
+  "Reading social cues and group dynamics",
 ];
 
 const LANGUAGES = ["English", "Hindi", "Urdu", "Hindi & English", "Korean", "Japanese (Anime)"];
-const GENRES = ["Any Genre", "Psychological Thriller", "Drama", "Mystery / Crime", "Comedy", "Sci-Fi / Fantasy", "Biographical"];
+const GENRES = [
+  "Any Genre",
+  "Psychological Thriller",
+  "Drama",
+  "Mystery / Crime",
+  "Comedy",
+  "Sci-Fi / Fantasy",
+  "Biographical",
+];
 
 type CharacterDetail = {
   title: string;
@@ -36,18 +194,18 @@ type CharacterDetail = {
 };
 
 export default function FunSkillPage() {
-  const [track, setTrack] = useState<"hobbies" | "media">("media");
+  const [track, setTrack] = useState<"hobbies" | "media">("hobbies");
+  const [activeSection, setActiveSection] = useState<HobbyCard["section"] | "All">("All");
+  const [selectedHobby, setSelectedHobby] = useState<HobbyCard | null>(null);
 
-  // Hobby track state
-  const [interest, setInterest] = useState("");
-
-  // Media track state
-  const [weaknesses, setWeaknesses] = useState<string[]>([]);
+  // Media track state + Pop-up checklist modal state
+  const [challenges, setChallenges] = useState<string[]>([]);
+  const [checklistOpen, setChecklistOpen] = useState(false);
   const [mediaLanguage, setMediaLanguage] = useState("Hindi & English");
   const [genre, setGenre] = useState("Any Genre");
   const [favoriteMedia, setFavoriteMedia] = useState("");
 
-  // Results state
+  // Movie results state
   const [loading, setLoading] = useState(false);
   const [headline, setHeadline] = useState("");
   const [picks, setPicks] = useState<FunSkillPick[]>([]);
@@ -58,13 +216,14 @@ export default function FunSkillPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [movieDetail, setMovieDetail] = useState<CharacterDetail | null>(null);
 
-  function toggleWeakness(w: string) {
-    setWeaknesses((prev) =>
-      prev.includes(w) ? prev.filter((item) => item !== w) : [...prev, w].slice(0, 4)
+  function toggleChallenge(item: string) {
+    setChallenges((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item].slice(0, 4)
     );
   }
 
-  async function fetchPicks(overrideInterest?: string) {
+  async function fetchMoviePicks(e: React.FormEvent) {
+    e.preventDefault();
     setLoading(true);
     setError("");
     setSelectedMovie(null);
@@ -75,9 +234,8 @@ export default function FunSkillPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          track,
-          interest: overrideInterest ?? interest,
-          weaknesses,
+          track: "media",
+          challenges,
           mediaLanguage,
           genre,
           favoriteMedia,
@@ -85,7 +243,7 @@ export default function FunSkillPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to generate.");
-      setHeadline(data.headline || "Recommended For You");
+      setHeadline(data.headline || "Stories That Inspire Your Growth");
       setPicks(data.picks || []);
     } catch (err: any) {
       setError(err.message || "Something went wrong.");
@@ -105,7 +263,7 @@ export default function FunSkillPage() {
         body: JSON.stringify({
           track: "media-detail",
           selectedTitle: title,
-          weaknesses,
+          challenges,
           mediaLanguage,
           genre,
         }),
@@ -120,92 +278,206 @@ export default function FunSkillPage() {
     }
   }
 
+  const visibleSections =
+    activeSection === "All" ? SECTIONS : SECTIONS.filter((s) => s === activeSection);
+
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* Hero Banner */}
       <div className="rounded-3xl bg-[var(--dream-dark)] p-6 text-white shadow-xl sm:p-8">
         <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-orange-300">
-          No-Pressure Growth Mode
+          Skill Lab · Pure Personal Growth
         </span>
         <h1 className="mt-2 text-2xl font-extrabold sm:text-4xl">
           Build Skills, Not a Business
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-rose-100 sm:text-base">
-          Tell Fuel what soft skills you struggle with and what stories you enjoy—get personalized movie & book recommendations, then click any title to study its characters.
+          Explore 5 curated vaults of high-ROI hobbies that elevate your mindset and presence—or discover movies and books that inspire the exact interpersonal skills you want to master.
         </p>
 
-        {/* Track Toggle */}
-        <div className="mt-5 inline-flex flex-wrap gap-1 rounded-2xl bg-black/25 p-1">
+        {/* Main Track Toggle */}
+        <div className="mt-5 inline-flex flex-wrap gap-1.5 rounded-2xl bg-black/25 p-1.5">
           <button
             type="button"
-            onClick={() => {
-              setTrack("media");
-              setPicks([]);
-              setMovieDetail(null);
-            }}
-            className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
-              track === "media"
-                ? "bg-orange-500 text-white shadow"
-                : "text-rose-100 hover:text-white"
-            }`}
-          >
-            🎬 Fix Weaknesses via Movies & Books
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTrack("hobbies");
-              setPicks([]);
-              setMovieDetail(null);
-            }}
+            onClick={() => setTrack("hobbies")}
             className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
               track === "hobbies"
                 ? "bg-orange-500 text-white shadow"
                 : "text-rose-100 hover:text-white"
             }`}
           >
-            🌱 ₹0 High-ROI Hobbies
+            🌱 5 High-ROI Hobby Vaults
+          </button>
+          <button
+            type="button"
+            onClick={() => setTrack("media")}
+            className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+              track === "media"
+                ? "bg-orange-500 text-white shadow"
+                : "text-rose-100 hover:text-white"
+            }`}
+          >
+            🎬 Soft Skills via Movies & Books
           </button>
         </div>
       </div>
 
-      {/* Form Card */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          fetchPicks();
-        }}
-        className="card space-y-5"
-      >
-        {track === "media" ? (
-          <>
-            {/* Step A: Weaknesses */}
-            <div>
-              <span className="label">
-                1. Which soft-skill weaknesses do you want to improve? (Pick up to 4)
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {WEAKNESS_OPTIONS.map((w) => {
-                  const active = weaknesses.includes(w);
-                  return (
-                    <button
-                      key={w}
-                      type="button"
-                      onClick={() => toggleWeakness(w)}
-                      className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                        active
-                          ? "border-[#641E35] bg-[#641E35] text-white"
-                          : "border-[#D8CBDD] bg-[#F1ECF6] text-[#641E35] hover:border-[#641E35]"
-                      }`}
-                    >
-                      {active ? "✓ " : ""}{w}
-                    </button>
-                  );
-                })}
+      {/* TRACK 1: INSTANT CURATED 5-SECTION HOBBY VAULT */}
+      {track === "hobbies" && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveSection("All")}
+              className={`rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+                activeSection === "All"
+                  ? "bg-[#641E35] text-white shadow"
+                  : "bg-[#F1ECF6] text-[#641E35] hover:bg-[#641E35]/10"
+              }`}
+            >
+              ✨ All 5 Categories ({CURATED_HOBBIES.length})
+            </button>
+            {SECTIONS.map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => setActiveSection(sec)}
+                className={`rounded-full px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
+                  activeSection === sec
+                    ? "bg-[#641E35] text-white shadow"
+                    : "bg-[#F1ECF6] text-[#641E35] hover:bg-[#641E35]/10"
+                }`}
+              >
+                {SECTION_META[sec].icon} {sec}
+              </button>
+            ))}
+          </div>
+
+          {selectedHobby && (
+            <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-extrabold text-orange-900">
+                    {SECTION_META[selectedHobby.section].icon} {selectedHobby.section} Hobby
+                  </span>
+                  <h2 className="mt-2 text-2xl font-extrabold text-[#641E35]">{selectedHobby.title}</h2>
+                  <p className="text-sm font-bold text-slate-700">Builds: {selectedHobby.superpower}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedHobby(null)}
+                  className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                >
+                  Close ✕
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl bg-[#F1ECF6]/70 p-4">
+                  <p className="text-xs font-extrabold uppercase text-[#641E35]">🧠 How It Elevates You</p>
+                  <p className="mt-1 text-xs text-slate-700 leading-relaxed">{selectedHobby.brainScience}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                  <p className="text-xs font-extrabold uppercase text-slate-800">🚀 Easy Starter Guide</p>
+                  <p className="mt-1 text-xs text-slate-700 leading-relaxed">{selectedHobby.starterGuide}</p>
+                </div>
+                <div className="rounded-2xl bg-orange-50 p-4 border border-orange-200">
+                  <p className="text-xs font-extrabold uppercase text-orange-900">⚡ 7-Day Challenge</p>
+                  <p className="mt-1 text-xs font-semibold text-orange-950 leading-relaxed">
+                    {selectedHobby.sevenDayChallenge}
+                  </p>
+                </div>
               </div>
             </div>
+          )}
 
-            {/* Step B: Language & Genre */}
+          {visibleSections.map((sec) => {
+            const items = CURATED_HOBBIES.filter((h) => h.section === sec);
+            return (
+              <div key={sec} className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D8CBDD] pb-2">
+                  <h2 className="text-xl font-extrabold text-[#641E35]">
+                    {SECTION_META[sec].icon} {sec} Hobbies
+                  </h2>
+                  <p className="text-xs font-medium text-slate-600">{SECTION_META[sec].tagline}</p>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {items.map((h) => (
+                    <button
+                      key={h.title}
+                      type="button"
+                      onClick={() => setSelectedHobby(h)}
+                      className={`card text-left flex flex-col justify-between space-y-3 border transition hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md ${
+                        selectedHobby?.title === h.title
+                          ? "border-2 border-[#641E35] bg-[#F1ECF6]/50"
+                          : "border-[#D8CBDD]"
+                      }`}
+                    >
+                      <div className="space-y-1.5">
+                        <span className="inline-block rounded-full bg-[#F1ECF6] px-2.5 py-0.5 text-[11px] font-extrabold text-[#641E35]">
+                          {h.superpower}
+                        </span>
+                        <h3 className="text-base font-extrabold text-slate-900">{h.title}</h3>
+                        <p className="text-xs text-slate-600 line-clamp-3">{h.brainScience}</p>
+                      </div>
+                      <span className="text-xs font-bold text-orange-600">
+                        View Starter Guide & 7-Day Challenge →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* TRACK 2: POSITIVE MOVIE & BOOK SOFT-SKILL COACH */}
+      {track === "media" && (
+        <div className="space-y-6">
+          <form onSubmit={fetchMoviePicks} className="card space-y-5">
+            {/* Interactive "Problems You Feel" Pop-up Trigger */}
+            <div className="space-y-2.5">
+              <span className="label">
+                1. Everyday communication or confidence challenges you feel
+              </span>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setChecklistOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#641E35] bg-[#F1ECF6] px-4 py-2.5 text-xs font-extrabold text-[#641E35] transition hover:bg-[#641E35] hover:text-white sm:text-sm"
+                >
+                  ☑️ Problems You Feel ({challenges.length}/4 selected)
+                </button>
+                <span className="text-xs text-slate-500">
+                  Click to open checklist and tick what resonates with you
+                </span>
+              </div>
+
+              {challenges.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {challenges.map((c) => (
+                    <span
+                      key={c}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#641E35] px-3 py-1 text-xs font-semibold text-white"
+                    >
+                      ✓ {c}
+                      <button
+                        type="button"
+                        onClick={() => toggleChallenge(c)}
+                        className="ml-1 opacity-80 hover:opacity-100"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Language & Genre */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="mediaLang">
@@ -244,7 +516,7 @@ export default function FunSkillPage() {
               </div>
             </div>
 
-            {/* Step C: Favorite Movies/Books */}
+            {/* Favorite Movies/Books */}
             <div>
               <label className="label" htmlFor="favMedia">
                 4. Your favorite movies, novels, or TV series (so Fuel matches your taste)
@@ -257,152 +529,177 @@ export default function FunSkillPage() {
                 onChange={(e) => setFavoriteMedia(e.target.value)}
               />
             </div>
-          </>
-        ) : (
-          <div className="space-y-3">
-            <label className="label" htmlFor="interest">
-              What kind of vibe or curiosity do you have?
-            </label>
-            <input
-              id="interest"
-              className="input"
-              placeholder="e.g. storytelling, logic puzzles, design, speaking confidently"
-              value={interest}
-              onChange={(e) => setInterest(e.target.value)}
-            />
-            <div className="flex flex-wrap gap-2">
-              {HOBBY_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => {
-                    setInterest(chip);
-                    fetchPicks(chip);
-                  }}
-                  className="rounded-full border border-[#D8CBDD] bg-[#F1ECF6] px-3 py-1 text-xs font-semibold text-[#641E35] hover:bg-[#641E35] hover:text-white"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
-        {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+            {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
 
-        <button type="submit" disabled={loading} className="btn-primary">
-          {loading
-            ? "Fuel is finding the best matches..."
-            : track === "media"
-            ? "Recommend Movies & Books for Me 🎬"
-            : "Find ₹0 High-ROI Hobbies 🌱"}
-        </button>
-      </form>
-
-      {/* Stage 2A: Recommended Movies / Hobbies Grid */}
-      {picks.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-extrabold text-[#641E35]">{headline}</h2>
-            {track === "media" && (
-              <span className="text-xs font-bold text-orange-600">
-                👆 Click any movie/book below to see character breakdown
-              </span>
-            )}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {picks.map((p, idx) => {
-              const isSelected = selectedMovie === p.title;
-              return (
-                <div
-                  key={idx}
-                  onClick={() => track === "media" && openMovieDetail(p.title)}
-                  className={`card flex flex-col justify-between space-y-3 border transition ${
-                    track === "media"
-                      ? "cursor-pointer hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md"
-                      : ""
-                  } ${isSelected ? "border-2 border-[#641E35] bg-[#F1ECF6]/50" : "border-[#D8CBDD]"}`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-block rounded-full bg-[#F1ECF6] px-3 py-0.5 text-xs font-extrabold text-[#641E35]">
-                        {p.skillTaught}
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-400">{p.category}</span>
-                    </div>
-                    <h3 className="text-lg font-extrabold text-slate-900">{p.title}</h3>
-                    <p className="text-sm text-slate-700">{p.whyItWorks}</p>
-                  </div>
-
-                  {track === "media" ? (
-                    <div className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-orange-900 flex items-center justify-between">
-                      <span>🔍 Study Characters & Scenes</span>
-                      <span>→</span>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl bg-orange-50 p-3 text-xs font-semibold text-orange-950">
-                      ⚡ <strong>Try Today:</strong> {p.actionChallenge}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Stage 2B: Character-by-Character Deep Dive Drawer/Card */}
-      {detailLoading && (
-        <div className="card text-center space-y-2 border-2 border-[#641E35]">
-          <img src="/fuel.png" alt="Fuel analyzing" className="mx-auto h-12 w-12 animate-bounce rounded-full" />
-          <p className="text-sm font-extrabold text-[#641E35]">
-            Analyzing characters & scenes in &ldquo;{selectedMovie}&rdquo;...
-          </p>
-        </div>
-      )}
-
-      {movieDetail && !detailLoading && (
-        <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D8CBDD] pb-4">
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
-                Character Soft-Skill Breakdown
-              </span>
-              <h3 className="text-2xl font-extrabold text-[#641E35]">{movieDetail.title}</h3>
-              <p className="mt-1 text-sm text-slate-700">{movieDetail.overview}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMovieDetail(null)}
-              className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
-            >
-              Close ✕
+            <button type="submit" disabled={loading} className="btn-primary">
+              {loading ? "Fuel is finding inspiring stories..." : "Recommend Movies & Books for Me 🎬"}
             </button>
-          </div>
+          </form>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {movieDetail.characterLessons.map((c, i) => (
-              <div key={i} className="rounded-2xl bg-[#F1ECF6]/70 p-4 space-y-2 border border-[#D8CBDD]">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-extrabold text-slate-900">🎭 {c.characterName}</h4>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#641E35]">
-                    {c.trait}
-                  </span>
+          {/* Pop-Up Checklist Modal for "Problems You Feel" */}
+          {checklistOpen && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+              onClick={() => setChecklistOpen(false)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-lg rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-2xl space-y-4"
+              >
+                <div className="flex items-start justify-between gap-2 border-b border-[#D8CBDD] pb-3">
+                  <div>
+                    <h3 className="text-lg font-extrabold text-[#641E35]">
+                      Problems You Feel
+                    </h3>
+                    <p className="text-xs text-slate-600">
+                      Tick up to 4 everyday situations you want to grow more comfortable with:
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setChecklistOpen(false)}
+                    className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                  >
+                    ✕
+                  </button>
                 </div>
-                <p className="text-xs text-slate-700">
-                  <strong>Watch how they act:</strong> {c.sceneObservation}
-                </p>
-                <p className="rounded-xl bg-white p-2.5 text-xs font-semibold text-slate-800">
-                  💡 <strong>Your Move:</strong> {c.howToApply}
-                </p>
-              </div>
-            ))}
-          </div>
 
-          <div className="rounded-2xl bg-orange-50 p-4 text-xs font-semibold text-orange-950">
-            🎯 <strong>7-Day Real-Life Practice:</strong> {movieDetail.weeklyPractice}
-          </div>
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  {CHALLENGE_OPTIONS.map((item) => {
+                    const checked = challenges.includes(item);
+                    return (
+                      <label
+                        key={item}
+                        className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-sm font-semibold transition ${
+                          checked
+                            ? "border-[#641E35] bg-[#F1ECF6] text-[#641E35]"
+                            : "border-[#D8CBDD] bg-white text-slate-800 hover:bg-slate-50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleChallenge(item)}
+                          className="h-4 w-4 accent-[#641E35]"
+                        />
+                        <span>{item}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs font-semibold text-slate-500">
+                    {challenges.length} of 4 selected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setChecklistOpen(false)}
+                    className="btn-primary !py-2 !px-5 text-sm"
+                  >
+                    Done ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Recommended Movies Grid */}
+          {picks.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-extrabold text-[#641E35]">{headline}</h2>
+                <span className="text-xs font-bold text-orange-600">
+                  👆 Click any movie/book below to explore character lessons
+                </span>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {picks.map((p, idx) => {
+                  const isSelected = selectedMovie === p.title;
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => openMovieDetail(p.title)}
+                      className={`card cursor-pointer flex flex-col justify-between space-y-3 border transition hover:-translate-y-0.5 hover:border-[#641E35] hover:shadow-md ${
+                        isSelected ? "border-2 border-[#641E35] bg-[#F1ECF6]/50" : "border-[#D8CBDD]"
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-block rounded-full bg-[#F1ECF6] px-3 py-0.5 text-xs font-extrabold text-[#641E35]">
+                            {p.skillTaught}
+                          </span>
+                          <span className="text-[11px] font-bold text-slate-400">{p.category}</span>
+                        </div>
+                        <h3 className="text-lg font-extrabold text-slate-900">{p.title}</h3>
+                        <p className="text-sm text-slate-700">{p.whyItWorks}</p>
+                      </div>
+
+                      <div className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-orange-900 flex items-center justify-between">
+                        <span>🔍 Explore Characters & Scenes</span>
+                        <span>→</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {detailLoading && (
+            <div className="card text-center space-y-2 border-2 border-[#641E35]">
+              <img src="/fuel.png" alt="Fuel analyzing" className="mx-auto h-12 w-12 animate-bounce rounded-full" />
+              <p className="text-sm font-extrabold text-[#641E35]">
+                Exploring characters & moments in &ldquo;{selectedMovie}&rdquo;...
+              </p>
+            </div>
+          )}
+
+          {movieDetail && !detailLoading && (
+            <div className="rounded-3xl border-2 border-[#641E35] bg-white p-6 shadow-xl space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D8CBDD] pb-4">
+                <div>
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
+                    Character Inspiration Breakdown
+                  </span>
+                  <h3 className="text-2xl font-extrabold text-[#641E35]">{movieDetail.title}</h3>
+                  <p className="mt-1 text-sm text-slate-700">{movieDetail.overview}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMovieDetail(null)}
+                  className="rounded-full bg-[#F1ECF6] px-3 py-1 text-xs font-bold text-[#641E35]"
+                >
+                  Close ✕
+                </button>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {movieDetail.characterLessons.map((c, i) => (
+                  <div key={i} className="rounded-2xl bg-[#F1ECF6]/70 p-4 space-y-2 border border-[#D8CBDD]">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-extrabold text-slate-900">🎭 {c.characterName}</h4>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#641E35]">
+                        {c.trait}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-700">
+                      <strong>Notice how they act:</strong> {c.sceneObservation}
+                    </p>
+                    <p className="rounded-xl bg-white p-2.5 text-xs font-semibold text-slate-800">
+                      💡 <strong>Your Practice:</strong> {c.howToApply}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-2xl bg-orange-50 p-4 text-xs font-semibold text-orange-950">
+                🎯 <strong>7-Day Real-Life Practice:</strong> {movieDetail.weeklyPractice}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
