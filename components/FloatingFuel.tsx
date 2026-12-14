@@ -5,29 +5,38 @@ import type { FuelMode } from "@/lib/types";
 
 type Msg = { role: "user" | "fuel"; text: string };
 
-const MODES: { id: FuelMode; label: string; placeholder: string; starters: string[] }[] = [
+const MODES: { id: FuelMode; label: string; desc: string; placeholder: string; starters: string[] }[] = [
   {
     id: "coach",
-    label: "🎯 Coach",
-    placeholder: "Ask Fuel anything...",
-    starters: ["Give me a ₹0 business idea", "How do I get my first customer?"],
+    label: "🎯 Startup Coach",
+    desc: "Step-by-step execution, pricing, and student-friendly business guidance",
+    placeholder: "Ask Fuel anything about your idea, pricing, or next step...",
+    starters: [
+      "Give me 3 ₹0 business ideas I can start this weekend",
+      "How do I get my first 5 paying customers safely?",
+      "Help me price my handmade / digital product",
+    ],
   },
   {
     id: "social",
-    label: "📱 Social Mgr",
-    placeholder: "Describe your product for captions & reels...",
+    label: "📱 Social Media Mgr",
+    desc: "Viral Reel hooks, ready-to-post captions, hashtags & ₹0 shoot ideas",
+    placeholder: "Describe your product or offer for captions & Reel scripts...",
     starters: [
-      "Write an Instagram Reel script & caption",
-      "Give me 3 viral hooks for college students",
+      "Write an Instagram Reel script & caption for my product",
+      "Give me 3 scroll-stopping hooks for college students",
+      "Plan a 5-day zero-budget Instagram launch strategy",
     ],
   },
   {
     id: "competitor",
-    label: "⚔️ Competitors",
-    placeholder: "Name 2 competitors or your niche to compare...",
+    label: "⚔️ Competitor Intel",
+    desc: "Side-by-side comparison tables & how your small brand can win",
+    placeholder: "Name 2–3 competitors or your niche to compare...",
     starters: [
-      "Compare local home bakers vs big bakeries",
-      "Compare handmade crochet vs fast fashion",
+      "Compare local home bakers vs big commercial bakeries",
+      "Compare custom handmade crafts vs mass-market stores",
+      "Compare student tutoring vs big ed-tech apps",
     ],
   },
 ];
@@ -56,7 +65,7 @@ export default function FloatingFuel() {
           message,
           mode,
           history: msgs.slice(-6),
-          summary: "Student using DreamFuel global assistant.",
+          summary: "Student using DreamFuel full-view AI Mentor.",
         }),
       });
       const data = await res.json();
@@ -72,125 +81,164 @@ export default function FloatingFuel() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end print:hidden">
+    <>
+      {/* Full-Size Centered Modal when Open */}
       {open && (
-        <div className="mb-3 w-80 sm:w-96 overflow-hidden rounded-3xl border-2 border-[#641E35] bg-white shadow-2xl">
-          {/* Header */}
-          <div className="bg-gradient-to-r from-[#641E35] to-orange-600 p-3.5 text-white">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <img
-                  src="/fuel.png"
-                  alt="Fuel AI Coach"
-                  className="h-12 w-12 rounded-2xl border-2 border-white bg-white object-cover shadow"
-                />
-                <div>
-                  <h3 className="text-sm font-extrabold leading-tight">Fuel · Multi-Mode AI</h3>
-                  <p className="text-[11px] text-orange-100">Coach · Social Mgr · Competitor Intel</p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-6 print:hidden"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-[#641E35] bg-white shadow-2xl"
+          >
+            {/* Spacious Gradient Header */}
+            <div className="bg-gradient-to-r from-[#641E35] to-orange-600 p-4 text-white sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/fuel.png"
+                    alt="Fuel AI Mentor"
+                    className="h-12 w-12 rounded-2xl border-2 border-white bg-white object-cover shadow sm:h-14 sm:w-14"
+                  />
+                  <div>
+                    <h3 className="text-base font-extrabold leading-tight sm:text-lg">
+                      Fuel · AI Mentor & Growth Studio
+                    </h3>
+                    <p className="text-xs text-orange-100">{activeMode.desc}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {msgs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setMsgs([])}
+                      className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25"
+                    >
+                      New Chat
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close Fuel AI"
+                    className="rounded-full bg-white/20 px-3 py-1.5 text-xs font-extrabold hover:bg-white/30"
+                  >
+                    ✕ Close
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-bold hover:bg-white/30"
-              >
-                ✕
-              </button>
+
+              {/* Large Mode Switcher Tabs */}
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-black/20 p-1.5">
+                {MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMode(m.id)}
+                    className={`rounded-xl py-2 text-xs font-extrabold transition sm:text-sm ${
+                      mode === m.id
+                        ? "bg-white text-[#641E35] shadow-md"
+                        : "text-white/90 hover:bg-white/10"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Mode Switcher Tabs */}
-            <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-black/20 p-1">
-              {MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMode(m.id)}
-                  className={`rounded-lg py-1.5 text-[11px] font-bold transition ${
-                    mode === m.id
-                      ? "bg-white text-[#641E35] shadow"
-                      : "text-white/90 hover:bg-white/10"
+            {/* Large Scrollable Chat Area */}
+            <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50 p-4 sm:p-6">
+              {msgs.length === 0 && (
+                <div className="mx-auto max-w-xl space-y-4 pt-4 text-center">
+                  <div className="rounded-2xl border border-[#D8CBDD] bg-white p-4 text-sm text-slate-700 shadow-sm">
+                    You are in <strong className="text-[#641E35]">{activeMode.label}</strong> mode. Pick a quick prompt below or ask your own question:
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {activeMode.starters.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => send(s)}
+                        className="rounded-2xl border border-[#D8CBDD] bg-[#F1ECF6] px-4 py-3 text-left text-xs font-bold text-[#641E35] transition hover:bg-[#641E35] hover:text-white sm:text-sm"
+                      >
+                        ✨ {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {msgs.map((m, i) => (
+                <div
+                  key={i}
+                  className={`rounded-2xl p-4 text-sm leading-relaxed whitespace-pre-wrap ${
+                    m.role === "user"
+                      ? "ml-auto max-w-lg bg-[#641E35] text-white shadow"
+                      : "mr-auto max-w-2xl border border-[#D8CBDD] bg-white text-slate-800 shadow-sm"
                   }`}
                 >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Chat Body */}
-          <div className="max-h-72 space-y-2.5 overflow-y-auto bg-slate-50 p-3.5">
-            {msgs.length === 0 && (
-              <div className="space-y-2">
-                <p className="rounded-2xl bg-white p-3 text-xs text-slate-700 shadow-sm">
-                  Active Mode: <strong>{activeMode.label}</strong>. Pick a prompt or type below:
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeMode.starters.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => send(s)}
-                      className="rounded-full border border-[#D8CBDD] bg-[#F1ECF6] px-3 py-1 text-xs font-semibold text-[#641E35] hover:bg-[#641E35] hover:text-white"
-                    >
-                      {s}
-                    </button>
-                  ))}
+                  {m.role === "fuel" && (
+                    <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold text-[#641E35]">
+                      <img src="/fuel.png" alt="Fuel" className="h-5 w-5 rounded-full bg-orange-50" />
+                      <span>Fuel ({activeMode.label})</span>
+                    </div>
+                  )}
+                  {m.text}
                 </div>
-              </div>
-            )}
+              ))}
 
-            {msgs.map((m, i) => (
-              <div
-                key={i}
-                className={`rounded-2xl p-3 text-xs whitespace-pre-wrap ${
-                  m.role === "user"
-                    ? "ml-8 bg-[#641E35] text-white"
-                    : "mr-4 bg-white text-slate-800 shadow-sm border border-slate-100"
-                }`}
-              >
-                {m.text}
-              </div>
-            ))}
-            {loading && <p className="text-xs font-semibold text-[#641E35]">Fuel is analyzing...</p>}
-          </div>
+              {loading && (
+                <div className="flex items-center gap-2.5 text-sm font-bold text-[#641E35]">
+                  <img src="/fuel.png" alt="Thinking" className="h-7 w-7 animate-bounce rounded-full" />
+                  <span>Fuel is crafting your response...</span>
+                </div>
+              )}
+            </div>
 
-          {/* Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              send(text);
-            }}
-            className="flex gap-2 border-t bg-white p-3"
-          >
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={activeMode.placeholder}
-              maxLength={350}
-              className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#641E35]"
-            />
-            <button
-              type="submit"
-              disabled={loading || !text.trim()}
-              className="rounded-xl bg-orange-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-600 disabled:opacity-50"
+            {/* Spacious Input Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                send(text);
+              }}
+              className="flex gap-3 border-t border-[#D8CBDD] bg-white p-4"
             >
-              Send
-            </button>
-          </form>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={activeMode.placeholder}
+                maxLength={500}
+                className="flex-1 rounded-2xl border border-[#D8CBDD] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#641E35]"
+              />
+              <button
+                type="submit"
+                disabled={loading || !text.trim()}
+                className="rounded-2xl bg-orange-500 px-6 py-3 text-sm font-extrabold text-white shadow transition hover:bg-orange-600 disabled:opacity-50"
+              >
+                Send →
+              </button>
+            </form>
+          </div>
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="group flex items-center gap-2.5 rounded-full border-2 border-[#641E35] bg-white p-1.5 pr-4 shadow-xl transition hover:scale-105"
-      >
-        <img src="/fuel.png" alt="Ask Fuel" className="h-14 w-14 rounded-full bg-orange-50 object-cover" />
-        <div className="text-left">
-          <p className="text-xs font-extrabold text-[#641E35]">Ask Fuel</p>
-          <p className="text-[11px] font-medium text-slate-500">3 AI Modes</p>
-        </div>
-      </button>
-    </div>
+      {/* Floating Trigger Pill (Bottom-Right) */}
+      <div className="fixed bottom-5 right-5 z-40 print:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="group flex items-center gap-2.5 rounded-full border-2 border-[#641E35] bg-white p-1.5 pr-4 shadow-xl transition hover:scale-105"
+        >
+          <img src="/fuel.png" alt="Ask Fuel" className="h-14 w-14 rounded-full bg-orange-50 object-cover" />
+          <div className="text-left">
+            <p className="text-xs font-extrabold text-[#641E35]">Ask Fuel</p>
+            <p className="text-[11px] font-medium text-slate-500">Open AI Studio</p>
+          </div>
+        </button>
+      </div>
+    </>
   );
 }
