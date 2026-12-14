@@ -81,10 +81,10 @@ export default function WeeklyCheckin({
   }
 
   return (
-    <div className="card border-orange-200 bg-orange-50/70 space-y-3">
+    <div className="card space-y-3 border-[var(--border)] bg-[var(--surface-alt)]">
       <div>
-        <h3 className="font-bold text-indigo-950">Weekly adaptive check-in</h3>
-        <p className="text-sm text-slate-700">
+        <h3 className="font-bold text-[var(--maroon)]">Weekly adaptive check-in</h3>
+        <p className="text-sm text-[var(--foreground)]">
           How did this week go? Tell Fuel what you finished or if you were busy—your roadmap will adapt for next week.
         </p>
       </div>
@@ -95,7 +95,7 @@ export default function WeeklyCheckin({
           onChange={(e) => setReflection(e.target.value)}
           rows={3}
           maxLength={500}
-          className="w-full rounded-xl border border-orange-200 bg-white p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full rounded-xl border border-[var(--border)] bg-white p-3 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--maroon)]"
           placeholder="e.g. I had college exams this week, so I only finished Week 1. Make next week lighter."
         />
         <button
@@ -107,7 +107,7 @@ export default function WeeklyCheckin({
         </button>
       </form>
 
-      {msg && <p className="rounded-xl bg-emerald-100 p-3 text-sm font-semibold text-emerald-900">{msg}</p>}
+      {msg && <p className="rounded-xl border border-[var(--sage)] bg-[var(--sage-light)] p-3 text-sm font-semibold text-[var(--sage-dark)]">{msg}</p>}
       {error && <p className="rounded-xl bg-amber-100 p-3 text-sm font-semibold text-amber-900">{error}</p>}
     </div>
   );

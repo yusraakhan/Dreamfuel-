@@ -23,7 +23,7 @@ function parseJson(text: string): unknown {
   return JSON.parse(cleaned);
 }
 
-const ALLOWED_LANGS = new Set(["English", "Hindi", "Urdu"]);
+const ALLOWED_LANGS = new Set(["English", "Hindi", "Urdu","Marathi"]);
 
 export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
