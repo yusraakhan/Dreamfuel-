@@ -163,27 +163,31 @@ export default function HomePage() {
   const activeVibe = VIBES[vibe];
 
   return (
-    <main className="space-y-12 pb-16">
+    <main className="space-y-12 pb-16 text-[#2C2220]">
       {/* Hero Section */}
-      <section className="mx-auto max-w-5xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center shadow-sm sm:py-16">
-        <span className="inline-block rounded-full border border-[var(--sage)] bg-[var(--sage-light)] px-4 py-1.5 text-xs font-semibold tracking-wide text-[var(--sage-dark)]">
+      <section className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-[#FAF6F0] px-6 py-12 text-center shadow-sm sm:py-16">
+        <span className="inline-block rounded-full border border-[#A5A79B] bg-[#E8D2B5]/55 px-4 py-1.5 text-xs font-bold tracking-wide text-[#590907]">
           Passion-to-Venture Studio
         </span>
 
-        <h1 className="mt-6 font-serif text-4xl font-extrabold tracking-tight text-[var(--maroon)] sm:text-6xl">
+        <h1 className="mt-6 font-serif text-4xl font-extrabold tracking-tight text-[#590907] sm:text-6xl">
           Fuel Your Inner Spark.
         </h1>
 
-        <p className="mx-auto mt-3 max-w-2xl text-xl font-bold text-[var(--foreground)] sm:text-3xl">
+        <p className="mx-auto mt-3 max-w-2xl text-xl font-bold text-[#2C2220] sm:text-3xl">
           Turn what you love into real independence.
         </p>
 
-        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[var(--grey-warm)] sm:text-lg">
+        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#3D312E] sm:text-lg">
           Get a custom, low-risk blueprint tailored to your skills, budget, and schedule.
         </p>
 
+        {/* Equal-styled buttons: Take Aptitude Test -> Build My Roadmap -> Explore Starting Modes */}
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link href="/onboarding" className="btn-primary">
+          <Link href="/aptitude" className="btn-secondary">
+            Take Aptitude Test
+          </Link>
+          <Link href="/onboarding" className="btn-secondary">
             Build My Roadmap
           </Link>
           <a href="#starting-modes" className="btn-secondary">
@@ -192,16 +196,90 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Start Where You Are Today — Uniform Cream & Burgundy Cards */}
+      <section className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-white px-6 py-10 shadow-sm">
+        <div className="mb-6 text-center">
+          <span className="inline-block rounded-full border border-[#A5A79B] bg-[#E8D2B5]/55 px-3.5 py-1 text-xs font-bold text-[#590907]">
+            Complete Growth Ecosystem
+          </span>
+          <h2 className="mt-2 font-serif text-2xl font-bold text-[#590907] sm:text-3xl">
+            Start Where You Are Today
+          </h2>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <Link
+            href="/aptitude"
+            className="group flex flex-col justify-between rounded-2xl border border-[#A5A79B]/70 bg-[#FAF6F0] p-5 transition hover:border-[#590907] hover:shadow-md"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8D2B5]/70 text-lg">
+                🧭
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold text-[#590907]">
+                1. Skill Discovery Test
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#2C2220]">
+                Not sure what suits you? Take a 2-minute psychometric quiz to uncover your strengths and auto-fill your roadmap.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[#590907] group-hover:underline">
+              Discover My Strengths →
+            </span>
+          </Link>
+
+          <Link
+            href="/onboarding"
+            className="group flex flex-col justify-between rounded-2xl border border-[#A5A79B]/70 bg-[#FAF6F0] p-5 transition hover:border-[#590907] hover:shadow-md"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8D2B5]/70 text-lg">
+                🚀
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold text-[#590907]">
+                2. AI Roadmap Builder
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#2C2220]">
+                Build a custom 8-week business plan in English, Hinglish, Hindi, or Urdu—starting from ₹0 budget.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[#590907] group-hover:underline">
+              Build My Roadmap →
+            </span>
+          </Link>
+
+          <Link
+            href="/fun"
+            className="group flex flex-col justify-between rounded-2xl border border-[#A5A79B]/70 bg-[#FAF6F0] p-5 transition hover:border-[#590907] hover:shadow-md"
+          >
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8D2B5]/70 text-lg">
+                🎬
+              </span>
+              <h3 className="mt-3 font-serif text-lg font-extrabold text-[#590907]">
+                3. Skill Lab (Build Yourself)
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#2C2220]">
+                Browse 5 vaults of high-ROI hobbies or level up interpersonal skills using curated movies, books, and character breakdowns.
+              </p>
+            </div>
+            <span className="mt-4 text-xs font-extrabold text-[#590907] group-hover:underline">
+              Explore Skill Lab →
+            </span>
+          </Link>
+        </div>
+      </section>
+
       {/* Choose Your Starting Mode */}
       <section
         id="starting-modes"
-        className="mx-auto max-w-5xl rounded-3xl border border-[var(--border)] bg-white px-6 py-12 shadow-sm"
+        className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-white px-6 py-12 shadow-sm"
       >
         <div className="mb-8 text-center">
-          <h2 className="font-serif text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-bold text-[#590907] sm:text-3xl">
             Choose Your Starting Mode
           </h2>
-          <p className="mt-2 text-[var(--grey-warm)]">
+          <p className="mt-2 text-[#3D312E]">
             Select a mode to preview how your blueprint adapts.
           </p>
         </div>
@@ -214,10 +292,10 @@ export default function HomePage() {
                 key={key}
                 type="button"
                 onClick={() => setVibe(key)}
-                className={`rounded-xl px-5 py-3 text-sm font-semibold transition ${
+                className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
                   isSelected
-                    ? "bg-[var(--maroon)] text-white shadow-sm"
-                    : "border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:border-[var(--maroon)]"
+                    ? "bg-[#590907] text-[#FAF6F0] shadow-sm"
+                    : "border border-[#A5A79B] bg-[#FAF6F0] text-[#2C2220] hover:border-[#590907]"
                 }`}
               >
                 {VIBES[key].label}
@@ -227,39 +305,39 @@ export default function HomePage() {
         </div>
 
         <div className="card mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#A5A79B]/50 pb-6">
             <div>
-              <span className="rounded-md bg-[var(--sage-light)] px-2.5 py-1 text-xs font-semibold text-[var(--sage-dark)]">
+              <span className="rounded-md bg-[#E8D2B5]/65 px-2.5 py-1 text-xs font-bold text-[#590907]">
                 {activeVibe.badge}
               </span>
-              <h3 className="mt-3 font-serif text-2xl font-bold text-[var(--foreground)]">
+              <h3 className="mt-3 font-serif text-2xl font-bold text-[#2C2220]">
                 {activeVibe.idea}
               </h3>
             </div>
 
             <div className="flex gap-3 text-sm">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2">
-                <p className="text-xs text-[var(--grey-warm)]">Budget</p>
-                <p className="font-semibold text-[var(--foreground)]">{activeVibe.budget}</p>
+              <div className="rounded-xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-2">
+                <p className="text-xs font-semibold text-[#3D312E]">Budget</p>
+                <p className="font-bold text-[#2C2220]">{activeVibe.budget}</p>
               </div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2">
-                <p className="text-xs text-[var(--grey-warm)]">Time</p>
-                <p className="font-semibold text-[var(--foreground)]">{activeVibe.hours}</p>
+              <div className="rounded-xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-2">
+                <p className="text-xs font-semibold text-[#3D312E]">Time</p>
+                <p className="font-bold text-[#2C2220]">{activeVibe.hours}</p>
               </div>
             </div>
           </div>
 
-          <p className="mt-6 leading-relaxed text-[var(--foreground)]">{activeVibe.pitch}</p>
+          <p className="mt-6 leading-relaxed text-[#2C2220]">{activeVibe.pitch}</p>
 
           <div className="mt-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--grey-warm)]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#3D312E]">
               Starter Stack
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {activeVibe.tools.map((tool) => (
                 <span
                   key={tool}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)]"
+                  className="rounded-lg border border-[#A5A79B]/60 bg-[#FAF6F0] px-3 py-1.5 text-xs font-semibold text-[#2C2220]"
                 >
                   {tool}
                 </span>
@@ -267,38 +345,38 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-[var(--sage)] bg-[var(--sage-light)] p-4 text-sm text-[var(--sage-dark)]">
-            <span className="font-semibold text-[var(--maroon)]">First Milestone: </span>
+          <div className="mt-6 rounded-xl border border-[#A5A79B] bg-[#E8D2B5]/55 p-4 text-sm text-[#2C2220]">
+            <span className="font-bold text-[#590907]">First Milestone: </span>
             {activeVibe.milestone}
           </div>
         </div>
       </section>
 
       {/* The Problem & The Dreamfuel Solution */}
-      <section className="mx-auto max-w-5xl rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-6 py-12 shadow-sm">
+      <section className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-[#FAF6F0] px-6 py-12 shadow-sm">
         <div className="mb-8 text-center">
-          <h2 className="font-serif text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-bold text-[#590907] sm:text-3xl">
             The Problem &amp; The Dreamfuel Solution
           </h2>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[var(--border)] bg-white p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--maroon)]">
+          <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#590907]">
               The Problem
             </h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--foreground)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#2C2220]">
               <li>Creative skills like art, photography, writing, and sports are often dismissed as distractions.</li>
               <li>Generic business advice assumes high starting capital and ignores school or exam schedules.</li>
               <li>Unstructured chatbots invent statistics and miss under-18 payment safety rules.</li>
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[var(--sage)] bg-white p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--sage-dark)]">
+          <div className="rounded-2xl border border-[#A5A79B] bg-white p-6">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#590907]">
               The Dreamfuel Solution
             </h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--foreground)]">
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#2C2220]">
               <li>Turns real hobbies into a structured <strong>7-tab blueprint</strong> starting at <strong>₹0</strong>.</li>
               <li>Adapts around busy exam weeks with <strong>Weekly Check-Ins</strong> and realistic time blocks.</li>
               <li>Grounded in curated trend notes, deterministic <strong>₹ break-even math</strong>, and <strong>Fuel AI Mentor</strong>.</li>
@@ -308,12 +386,12 @@ export default function HomePage() {
       </section>
 
       {/* 3 Sample Roadmaps with Pop-Up Detail Modal */}
-      <section id="samples" className="mx-auto max-w-5xl rounded-3xl border border-[var(--border)] bg-white px-6 py-12 shadow-sm">
+      <section id="samples" className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-white px-6 py-12 shadow-sm">
         <div className="mb-8 text-center">
-          <h2 className="font-serif text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+          <h2 className="font-serif text-2xl font-bold text-[#590907] sm:text-3xl">
             Real Hobby-to-Business Blueprints
           </h2>
-          <p className="mt-2 text-[var(--grey-warm)]">
+          <p className="mt-2 text-[#3D312E]">
             Click any card to open its full detailed roadmap.
           </p>
         </div>
@@ -322,17 +400,17 @@ export default function HomePage() {
           {SAMPLE_ROADMAPS.map((sample) => (
             <div
               key={sample.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-[var(--maroon)]"
+              className="flex flex-col justify-between rounded-2xl border border-[#A5A79B]/70 bg-[#FAF6F0] p-5 transition hover:border-[#590907]"
             >
               <div>
-                <span className="inline-block rounded-full border border-[var(--sage)] bg-[var(--sage-light)] px-3 py-1 text-xs font-bold text-[var(--sage-dark)]">
+                <span className="inline-block rounded-full border border-[#A5A79B] bg-[#E8D2B5]/60 px-3 py-1 text-xs font-bold text-[#590907]">
                   {sample.tag}
                 </span>
-                <h3 className="mt-3 font-serif text-lg font-extrabold text-[var(--maroon)]">
+                <h3 className="mt-3 font-serif text-lg font-extrabold text-[#590907]">
                   {sample.title}
                 </h3>
-                <p className="mt-1 text-xs font-semibold text-[var(--grey-warm)]">{sample.persona}</p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--foreground)]">{sample.summary}</p>
+                <p className="mt-1 text-xs font-semibold text-[#3D312E]">{sample.persona}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#2C2220]">{sample.summary}</p>
               </div>
 
               <button
@@ -346,29 +424,29 @@ export default function HomePage() {
           ))}
         </div>
 
-        <p className="mt-6 text-center text-xs font-semibold text-[var(--grey-warm)]">
+        <p className="mt-6 text-center text-xs font-semibold text-[#3D312E]">
           Plus custom roadmaps for Candles, Ceramics, Resin, Writing, Gaming, Baking, Music, Crochet, Knitting, Punch Needling &amp; more.
         </p>
       </section>
 
-      {/* Bottom CTA + Meet the Developers */}
-      <section className="mx-auto max-w-5xl rounded-3xl bg-[var(--maroon)] px-6 py-10 text-center text-[var(--surface)] shadow-sm">
-        <h2 className="font-serif text-2xl font-bold sm:text-3xl">
+      {/* Bottom CTA + Meet the Developers: Dark Burgundy #590907 with Crisp Light Cream Text */}
+      <section className="mx-auto max-w-5xl rounded-3xl bg-[#590907] px-6 py-10 text-center text-[#FAF6F0] shadow-sm">
+        <h2 className="font-serif text-2xl font-bold text-[#FAF6F0] sm:text-3xl">
           Ready to build your own blueprint?
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--surface-alt)]">
+        <p className="mx-auto mt-2 max-w-xl text-sm text-[#E8D2B5]">
           Takes under 2 minutes and saves right in your browser.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-4">
           <Link
             href="/onboarding"
-            className="rounded-xl bg-[var(--surface)] px-6 py-3 text-sm font-bold text-[var(--maroon)] transition hover:bg-[var(--surface-alt)]"
+            className="rounded-xl bg-[#E8D2B5] px-6 py-3 text-sm font-extrabold text-[#590907] transition hover:bg-[#FAF6F0]"
           >
             Start Onboarding →
           </Link>
           <Link
             href="/team"
-            className="rounded-xl border border-[var(--surface)]/50 px-5 py-3 text-sm font-semibold text-[var(--surface)] transition hover:bg-white/10"
+            className="rounded-xl border border-[#E8D2B5]/60 px-5 py-3 text-sm font-bold text-[#FAF6F0] transition hover:bg-white/10"
           >
             Meet the Developers
           </Link>
@@ -382,92 +460,92 @@ export default function HomePage() {
           onClick={() => setSelectedSample(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl sm:p-8"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#A5A79B] bg-[#FAF6F0] p-6 shadow-xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#A5A79B]/60 pb-4">
               <div>
-                <span className="rounded-full border border-[var(--sage)] bg-[var(--sage-light)] px-3 py-1 text-xs font-bold text-[var(--sage-dark)]">
+                <span className="rounded-full border border-[#A5A79B] bg-[#E8D2B5]/60 px-3 py-1 text-xs font-bold text-[#590907]">
                   {selectedSample.tag} · Detailed Sample
                 </span>
-                <h3 className="mt-2 font-serif text-2xl font-extrabold text-[var(--maroon)]">
+                <h3 className="mt-2 font-serif text-2xl font-extrabold text-[#590907]">
                   {selectedSample.title}
                 </h3>
-                <p className="text-xs font-semibold text-[var(--grey-warm)]">{selectedSample.persona}</p>
+                <p className="text-xs font-semibold text-[#3D312E]">{selectedSample.persona}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedSample(null)}
-                className="rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--foreground)] hover:bg-[var(--surface-alt)]"
+                className="rounded-lg border border-[#A5A79B] bg-white px-3 py-1.5 text-xs font-bold text-[#2C2220] hover:bg-[#E8D2B5]/40"
               >
                 Close ✕
               </button>
             </div>
 
-            <div className="mt-5 rounded-2xl border border-[var(--sage)] bg-[var(--sage-light)] p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--maroon)]">
+            <div className="mt-5 rounded-2xl border border-[#A5A79B] bg-[#E8D2B5]/55 p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#590907]">
                 Prompt Asked on Dreamfuel
               </p>
-              <p className="mt-1 text-sm font-bold text-[var(--foreground)]">
+              <p className="mt-1 text-sm font-bold text-[#2C2220]">
                 {selectedSample.websiteQuestion}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--sage-dark)]">
+              <p className="mt-2 text-sm leading-relaxed text-[#2C2220]">
                 {selectedSample.websiteAnswer}
               </p>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-4">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--maroon)]">
+              <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-4">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
                   Revenue Streams
                 </p>
-                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--foreground)]">
+                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#2C2220]">
                   {selectedSample.ideas.map((item) => (
                     <li key={item}>• {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-4">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--maroon)]">
+              <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-4">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
                   Zero-to-Low Budget Steps
                 </p>
-                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--foreground)]">
+                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#2C2220]">
                   {selectedSample.budgetSteps.map((item) => (
                     <li key={item}>• {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-4">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--maroon)]">
+              <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-4">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
                   Marketing Moves
                 </p>
-                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--foreground)]">
+                <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#2C2220]">
                   {selectedSample.marketing.map((item) => (
                     <li key={item}>• {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-4">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--maroon)]">
+              <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-4">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
                   Schedule &amp; Break-Even Math
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--foreground)]">
+                <p className="mt-2 text-xs leading-relaxed text-[#2C2220]">
                   <strong>Weekly Plan:</strong> {selectedSample.schedule}
                 </p>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--foreground)]">
+                <p className="mt-2 text-xs leading-relaxed text-[#2C2220]">
                   <strong>Unit Profit:</strong> {selectedSample.breakEven}
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-              <p className="text-xs text-[var(--grey-warm)]">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#A5A79B]/60 pt-4">
+              <p className="text-xs text-[#3D312E]">
                 Full roadmaps include 7 interactive tabs, Fuel AI mentor &amp; downloadable Certificate.
               </p>
-              <Link href="/onboarding" className="btn-primary text-sm">
+              <Link href="/onboarding" className="btn-secondary text-sm">
                 Build My Custom Roadmap →
               </Link>
             </div>

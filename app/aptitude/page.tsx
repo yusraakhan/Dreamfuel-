@@ -9,48 +9,57 @@ const QUESTIONS: {
   options: { label: string; dim: AptitudeDimension; pts: number }[];
 }[] = [
   {
-    q: "Your college fest is in 10 days and your team has ₹0 budget. What do you naturally volunteer to do?",
+    q: "When you have 2 free hours with zero rules or homework, what do you naturally gravitate toward?",
     options: [
-      { label: "Design eye-catching reels, posters, and aesthetic stall decor", dim: "Creative", pts: 5 },
-      { label: "Pitch sponsors and convince classmates to pre-book", dim: "Persuasion", pts: 5 },
-      { label: "Build a quick QR menu / order tracker sheet so nothing gets messy", dim: "Operations", pts: 5 },
-      { label: "Calculate exact ingredient costs and profit per item", dim: "Analytical", pts: 5 },
+      { label: "Creating something expressive — sketching, writing, editing, or styling", dim: "Creative", pts: 5 },
+      { label: "Building or fixing things — coding, crafting, cooking, or experimenting", dim: "Builder", pts: 5 },
+      { label: "Talking, teaching, debating, or helping a friend solve a personal problem", dim: "Persuasion", pts: 5 },
+      { label: "Organizing, planning, researching trends, or solving logic puzzles", dim: "Analytical", pts: 5 },
     ],
   },
   {
-    q: "When you watch a popular YouTuber or Instagram brand, what catches your eye first?",
+    q: "Your group has to pull off a big project or event together. Which role do you naturally take?",
     options: [
-      { label: "How they edit transitions, colors, and storytelling hooks", dim: "Creative", pts: 5 },
-      { label: "How they price their product and turn viewers into buyers", dim: "Analytical", pts: 5 },
-      { label: "The tech, website, or product craftsmanship behind it", dim: "Builder", pts: 5 },
-      { label: "How confidently they speak and build a loyal community", dim: "Persuasion", pts: 5 },
+      { label: "The Planner — making timelines, checklists, and keeping everyone on track", dim: "Operations", pts: 5 },
+      { label: "The Voice — pitching the idea, presenting, and getting people excited", dim: "Persuasion", pts: 5 },
+      { label: "The Maker — actually building the core product, prototype, or solution", dim: "Builder", pts: 5 },
+      { label: "The Designer — shaping the look, feel, story, and presentation", dim: "Creative", pts: 5 },
     ],
   },
   {
-    q: "A friend asks you for help with a tough assignment or project. How do you help?",
+    q: "When you see a problem in everyday life (at school, home, or online), what is your first thought?",
     options: [
-      { label: "Break it into a clean step-by-step checklist with deadlines", dim: "Operations", pts: 5 },
-      { label: "Build or code the working prototype for them", dim: "Builder", pts: 5 },
-      { label: "Explain the toughest concept in simple, relatable words", dim: "Persuasion", pts: 5 },
-      { label: "Make their slides or presentation look visually stunning", dim: "Creative", pts: 5 },
+      { label: "'Why does this happen? Let me look at the numbers, patterns, or root cause.'", dim: "Analytical", pts: 5 },
+      { label: "'I can build a tool, shortcut, or better version to fix this.'", dim: "Builder", pts: 5 },
+      { label: "'People don't know about the right solution — someone should explain it clearly.'", dim: "Persuasion", pts: 5 },
+      { label: "'There's a much cleaner, smarter workflow to handle this every day.'", dim: "Operations", pts: 5 },
     ],
   },
   {
-    q: "If you had one free Sunday afternoon with zero exams, what sounds most fun?",
+    q: "Which compliment from friends or teachers feels most accurate about you?",
     options: [
-      { label: "Baking, crafting, coding, or making something with my hands", dim: "Builder", pts: 5 },
-      { label: "Organizing my workspace, Notion, or budget tracker", dim: "Operations", pts: 5 },
-      { label: "Researching trends, side-hustle math, or solving puzzles", dim: "Analytical", pts: 5 },
-      { label: "Writing poetry/scripts, sketching, or filming a mini-vlog", dim: "Creative", pts: 5 },
+      { label: "'You always come up with original, aesthetic, out-of-the-box ideas.'", dim: "Creative", pts: 5 },
+      { label: "'You are super reliable — nothing slips through the cracks when you handle it.'", dim: "Operations", pts: 5 },
+      { label: "'You explain things so well that anyone starts agreeing with you.'", dim: "Persuasion", pts: 5 },
+      { label: "'You spot details, logic, and smart deals that everyone else misses.'", dim: "Analytical", pts: 5 },
     ],
   },
   {
-    q: "Your first 3 customers say your product is a bit expensive. What is your instinct?",
+    q: "Suppose you want to learn a brand-new skill this month. How do you prefer to start?",
     options: [
-      { label: "Show them a comparison chart proving why the quality saves money", dim: "Analytical", pts: 5 },
-      { label: "Upgrade the packaging and visual presentation so it feels premium", dim: "Creative", pts: 5 },
-      { label: "Create a smaller ₹99 starter pack they can try risk-free", dim: "Builder", pts: 5 },
-      { label: "Talk to them 1-on-1 to understand what they actually value", dim: "Persuasion", pts: 5 },
+      { label: "Jump straight in and build a rough version by trial and error", dim: "Builder", pts: 5 },
+      { label: "Break it into a 30-day routine with daily milestones", dim: "Operations", pts: 5 },
+      { label: "Compare the best free resources, strategies, and success metrics first", dim: "Analytical", pts: 5 },
+      { label: "Put my own creative twist on it and share my progress with others", dim: "Creative", pts: 5 },
+    ],
+  },
+  {
+    q: "What kind of impact would make you proudest 6 months from now?",
+    options: [
+      { label: "Creating something original that people admire and share", dim: "Creative", pts: 5 },
+      { label: "Helping dozens of people learn, improve, or feel confident", dim: "Persuasion", pts: 5 },
+      { label: "Building a working product, app, or craft from scratch", dim: "Builder", pts: 5 },
+      { label: "Running a smooth, profitable system that earns smartly on a tiny budget", dim: "Analytical", pts: 5 },
     ],
   },
 ];
@@ -110,7 +119,7 @@ export default function AptitudePage() {
       <div className="card mx-auto mt-10 max-w-md text-center space-y-3">
         <img src="/fuel.png" alt="Fuel thinking" className="mx-auto h-16 w-16 animate-bounce rounded-full" />
         <h2 className="text-xl font-extrabold text-[#641E35]">Fuel is decoding your founder DNA...</h2>
-        <p className="text-sm text-slate-600">Matching your instincts to real-world skills.</p>
+        <p className="text-sm text-slate-600">Matching your natural strengths to real-world skills.</p>
       </div>
     );
   }
