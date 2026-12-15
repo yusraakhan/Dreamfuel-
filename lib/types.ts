@@ -84,3 +84,19 @@ export type FunSkillPick = {
   whyItWorks: string;
   actionChallenge: string;
 };
+// --- ChatGPT-style Fuel Chat History ---
+
+export type ChatMessage = {
+  role: "user" | "fuel";
+  text: string;
+  created_at: string;
+};
+
+export type ChatThread = {
+  id: string;
+  title: string;
+  mode: FuelMode;
+  messages: ChatMessage[];
+  created_at: string;
+  updated_at: string;
+};

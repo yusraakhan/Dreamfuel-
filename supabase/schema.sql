@@ -68,3 +68,90 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ============================================================
+-- 4) Aptitude Results
+-- ============================================================
+create table if not exists public.aptitude_results (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  result jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists aptitude_results_user_idx
+on public.aptitude_results (user_id, created_at desc);
+
+-- ============================================================
+-- 5) Fuel Chat Threads
+-- ============================================================
+create table if not exists public.chat_threads (
+  id uuid primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title text not null,
+  mode text not null check (mode in ('coach', 'social', 'competitor')),
+  messages jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists chat_threads_user_idx
+on public.chat_threads (user_id, updated_at desc);
+
+-- ============================================================
+-- 6) Notion Workspace Pages
+-- ============================================================
+create table if not exists public.notion_pages (
+  id uuid primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title text not null default 'Untitled',
+  content jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists notion_pages_user_idx
+on public.notion_pages (user_id, updated_at desc);
+
+-- ============================================================
+-- 7) Focus Streaks
+-- ============================================================
+create table if not exists public.focus_streaks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  streak_date date not null default current_date,
+  completed boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (user_id, streak_date)
+);
+
+create index if not exists focus_streaks_user_idx
+on public.focus_streaks (user_id, streak_date desc);
+
+-- ============================================================
+-- RLS for new tables
+-- ============================================================
+alter table public.aptitude_results enable row level security;
+alter table public.chat_threads enable row level security;
+alter table public.notion_pages enable row level security;
+alter table public.focus_streaks enable row level security;
+
+drop policy if exists "aptitude results own rows" on public.aptitude_results;
+create policy "aptitude results own rows" on public.aptitude_results
+for all using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+drop policy if exists "chat threads own rows" on public.chat_threads;
+create policy "chat threads own rows" on public.chat_threads
+for all using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+drop policy if exists "notion pages own rows" on public.notion_pages;
+create policy "notion pages own rows" on public.notion_pages
+for all using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+drop policy if exists "focus streaks own rows" on public.focus_streaks;
+create policy "focus streaks own rows" on public.focus_streaks
+for all using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
