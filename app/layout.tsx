@@ -13,9 +13,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
-        <Navbar />
-        <main className="mx-auto w-full max-w-5xl px-4 py-8">{children}</main>
-        <FloatingFuel />
+  <Navbar />
+  <main className="mx-auto w-full max-w-5xl px-4 py-8">{children}</main>
+  <FloatingFuel />
+
         <footer className="mx-auto max-w-5xl px-4 py-8 text-center text-xs text-[#716A75]">
           Dreamfuel gives AI-generated guidance, not professional financial or legal advice. Under 18? Involve a parent or
           guardian before spending money or selling anything.

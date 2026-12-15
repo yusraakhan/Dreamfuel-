@@ -86,6 +86,9 @@ export default function Navbar() {
           <Link href="/team" className="transition hover:text-[var(--maroon)]">
             Team
           </Link>
+          <Link href="/timers" className="transition hover:text-[var(--maroon)]">
+            Timers
+          </Link>
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
