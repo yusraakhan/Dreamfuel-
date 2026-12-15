@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+:root {
+  --background: #E8D2B5;      /* Warm Cream Beige */
+  --surface: #FAF4EA;         /* Soft Ivory Card */
+  --surface-alt: #F3E5D0;     /* Warm Cream Accent */
+  --foreground: #2B2927;      /* Deep Charcoal Grey */
+  --maroon: #590907;          /* Deep Burgundy */
+  --maroon-dark: #3E0605;     /* Darker Burgundy */
+  --sage: #A5A79B;            /* Muted Sage Grey */
+  --sage-light: #EAECE6;      /* Soft Sage Tint */
+  --sage-dark: #4A4D43;       /* Deep Sage Grey Text */
+  --grey-warm: #5E5B56;       /* Warm Grey */
+  --border: #C9C3B8;          /* Sage-Cream Border */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 12% 6%, rgba(89, 9, 7, 0.08), transparent 40%),
+    radial-gradient(ellipse at 88% 85%, rgba(165, 167, 155, 0.25), transparent 45%),
+    var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+.card {
+  @apply rounded-2xl p-6 shadow-sm;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50;
+  background: var(--maroon);
+}
+
+.btn-primary:hover {
+  background: var(--maroon-dark);
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-xl px-5 py-3 font-semibold transition;
+  background: var(--sage-light);
+  color: var(--maroon);
+  border: 1px solid var(--sage);
+}
+
+.btn-secondary:hover {
+  background: var(--sage);
+  color: white;
+}
+
+.input {
+  @apply w-full rounded-xl px-4 py-3 outline-none;
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.input:focus {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px var(--sage-light);
+}
+
+.label {
+  @apply mb-1 block text-sm font-semibold;
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--sage-light);
+  color: var(--maroon);
+}
+
+@keyframes dreamfuel-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: dreamfuel-marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 1.15rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+    line-height: 1.25;
+  }
+
+  .card {
+    border-radius: 1rem;
+    padding: 1rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .input {
+    min-width: 0;
+  }
+}
