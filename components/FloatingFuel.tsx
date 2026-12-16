@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FuelMode } from "@/lib/types";
+import { speakFuelReply, stopFuelSpeech } from "@/lib/fuelVoice";
 
 type Msg = { role: "user" | "fuel"; text: string };
 type ChatSession = {
@@ -68,6 +69,7 @@ export default function FloatingFuel() {
   const [mode, setMode] = useState<FuelMode>("coach");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(true);
 
   useEffect(() => {
     try {
@@ -81,6 +83,11 @@ export default function FloatingFuel() {
         }
       }
     } catch {}
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+    return () => stopFuelSpeech();
   }, []);
 
   function persist(updated: ChatSession[]) {
@@ -91,12 +98,14 @@ export default function FloatingFuel() {
   }
 
   function startNewChat(nextMode: FuelMode = mode) {
+    stopFuelSpeech();
     setActiveId("");
     setMode(nextMode);
     setText("");
   }
 
   function selectSession(s: ChatSession) {
+    stopFuelSpeech();
     setActiveId(s.id);
     setMode(s.mode);
   }
@@ -118,6 +127,7 @@ export default function FloatingFuel() {
     const message = q.trim();
     if (!message || loading) return;
 
+    stopFuelSpeech();
     const sessionId = activeId || `chat_${Date.now()}`;
     const nextMsgs: Msg[] = [...msgs, { role: "user", text: message }];
 
@@ -157,15 +167,15 @@ export default function FloatingFuel() {
         updatedAt: new Date().toISOString(),
       };
       persist([completedSession, ...withoutCurrent]);
+      speakFuelReply(replyText, { enabled: voiceOn });
     } catch {
+      const errText = "Network hiccup—please try sending your message again.";
       const errSession: ChatSession = {
         ...draftSession,
-        messages: [
-          ...nextMsgs,
-          { role: "fuel", text: "Network hiccup—please try sending your message again." },
-        ],
+        messages: [...nextMsgs, { role: "fuel", text: errText }],
       };
       persist([errSession, ...withoutCurrent]);
+      speakFuelReply(errText, { emotion: "calm", enabled: voiceOn });
     } finally {
       setLoading(false);
     }
@@ -176,7 +186,10 @@ export default function FloatingFuel() {
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2 backdrop-blur-sm sm:p-5 print:hidden"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            stopFuelSpeech();
+            setOpen(false);
+          }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -261,6 +274,18 @@ export default function FloatingFuel() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      onClick={() => {
+                        const next = !voiceOn;
+                        setVoiceOn(next);
+                        if (!next) stopFuelSpeech();
+                      }}
+                      title={voiceOn ? "Mute Fuel voice" : "Unmute Fuel voice"}
+                      className="rounded-full border border-[#E8D2B5]/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FAF6F0] hover:bg-white/20"
+                    >
+                      {voiceOn ? "🔊 Voice" : "🔇 Muted"}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => startNewChat(mode)}
                       className="rounded-full border border-[#E8D2B5]/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FAF6F0] hover:bg-white/20 md:hidden"
                     >
@@ -268,7 +293,10 @@ export default function FloatingFuel() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        stopFuelSpeech();
+                        setOpen(false);
+                      }}
                       className="rounded-full bg-[#E8D2B5] px-3.5 py-1.5 text-xs font-extrabold text-[#590907] hover:bg-[#FAF6F0]"
                     >
                       ✕ Close
@@ -325,9 +353,27 @@ export default function FloatingFuel() {
                     }`}
                   >
                     {m.role === "fuel" && (
-                      <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold text-[#590907]">
-                        <img src="/fuel.png" alt="Fuel" className="h-5 w-5 rounded-full bg-[#FAF6F0]" />
-                        <span>Fuel ({activeMode.label})</span>
+                      <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold text-[#590907]">
+                        <div className="flex items-center gap-2">
+                          <img src="/fuel.png" alt="Fuel" className="h-5 w-5 rounded-full bg-[#FAF6F0]" />
+                          <span>Fuel ({activeMode.label})</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => speakFuelReply(m.text, { enabled: true })}
+                            className="rounded-lg border border-[#A5A79B]/60 bg-[#FAF6F0] px-2 py-0.5 text-[11px] font-bold text-[#590907] hover:bg-[#E8D2B5]/60"
+                          >
+                            🔊 Listen
+                          </button>
+                          <button
+                            type="button"
+                            onClick={stopFuelSpeech}
+                            className="rounded-lg border border-[#A5A79B]/60 bg-[#FAF6F0] px-2 py-0.5 text-[11px] font-bold text-[#3D312E] hover:bg-[#E8D2B5]/60"
+                          >
+                            ⏹
+                          </button>
+                        </div>
                       </div>
                     )}
                     {m.text}

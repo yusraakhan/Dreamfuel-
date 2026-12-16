@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import FloatingFuel from "@/components/FloatingFuel";
+
 import "./globals.css";
 
 export const metadata: Metadata = {

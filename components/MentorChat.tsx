@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SavedRoadmap } from "@/lib/types";
+import { speakFuelReply, stopFuelSpeech } from "@/lib/fuelVoice";
 
 type Msg = { role: "user" | "mentor"; text: string };
 
@@ -12,11 +13,20 @@ export default function MentorChat({ saved, percent }: { saved: SavedRoadmap; pe
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [voiceOn, setVoiceOn] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+    return () => stopFuelSpeech();
+  }, []);
 
   async function send(q: string) {
     const question = q.trim();
     if (!question || busy) return;
+    stopFuelSpeech();
     setError("");
     const history = [...msgs, { role: "user" as const, text: question }];
     setMsgs(history);
@@ -38,6 +48,7 @@ export default function MentorChat({ saved, percent }: { saved: SavedRoadmap; pe
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Mentor is unavailable.");
       setMsgs([...history, { role: "mentor", text: data.reply }]);
+      speakFuelReply(data.reply, { enabled: voiceOn });
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
@@ -48,9 +59,22 @@ export default function MentorChat({ saved, percent }: { saved: SavedRoadmap; pe
 
   return (
     <div className="card space-y-3">
-      <div>
-        <h3 className="font-bold">Ask your AI mentor</h3>
-        <p className="text-sm text-slate-600">Answers use your skills, budget and roadmap progress. Guidance only, not financial or legal advice.</p>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="font-bold">Ask your AI mentor</h3>
+          <p className="text-sm text-slate-600">Answers use your skills, budget and roadmap progress. Guidance only, not financial or legal advice.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const next = !voiceOn;
+            setVoiceOn(next);
+            if (!next) stopFuelSpeech();
+          }}
+          className="btn-secondary shrink-0 px-3 py-1.5 text-xs"
+        >
+          {voiceOn ? "🔊 Voice ON" : "🔇 Muted"}
+        </button>
       </div>
       {msgs.length === 0 && (
         <div className="flex flex-wrap gap-2">
@@ -62,7 +86,27 @@ export default function MentorChat({ saved, percent }: { saved: SavedRoadmap; pe
       <div className="max-h-96 space-y-2 overflow-y-auto">
         {msgs.map((m, i) => (
           <div key={i} className={`rounded-xl p-3 text-sm whitespace-pre-wrap ${m.role === "user" ? "ml-8 bg-indigo-50" : "mr-8 bg-slate-50"}`}>
-            <p className="mb-1 text-xs font-bold text-slate-500">{m.role === "user" ? "You" : "Mentor"}</p>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-slate-500">{m.role === "user" ? "You" : "Mentor"}</p>
+              {m.role === "mentor" && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => speakFuelReply(m.text, { enabled: true })}
+                    className="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-100"
+                  >
+                    🔊 Listen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={stopFuelSpeech}
+                    className="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-sm hover:bg-slate-100"
+                  >
+                    ⏹
+                  </button>
+                </div>
+              )}
+            </div>
             {m.text}
           </div>
         ))}
