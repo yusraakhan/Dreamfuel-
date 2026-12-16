@@ -175,7 +175,7 @@ export default function FloatingFuel() {
         messages: [...nextMsgs, { role: "fuel", text: errText }],
       };
       persist([errSession, ...withoutCurrent]);
-      speakFuelReply(errText, { emotion: "calm", enabled: voiceOn });
+      speakFuelReply(errText, { tone: "gentle", enabled: voiceOn });
     } finally {
       setLoading(false);
     }

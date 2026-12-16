@@ -1,94 +1,217 @@
-export type FuelEmotion = "excited" | "encouraging" | "calm" | "focused";
+export type FuelTone = "excited" | "mentor" | "gentle" | "hook";
+export type FuelEmotion = FuelTone;
 
-export function detectFuelEmotion(text: string): FuelEmotion {
-  const lower = text.toLowerCase();
-  if (
-    text.includes("!") ||
-    lower.includes("awesome") ||
-    lower.includes("great") ||
-    lower.includes("spark") ||
-    lower.includes("launch")
-  ) {
-    return "excited";
-  }
-  if (
-    lower.includes("step") ||
-    lower.includes("plan") ||
-    lower.includes("budget") ||
-    lower.includes("roadmap")
-  ) {
-    return "focused";
-  }
-  if (
-    lower.includes("don't worry") ||
-    lower.includes("take it slow") ||
-    lower.includes("breathe") ||
-    lower.includes("step by step")
-  ) {
-    return "calm";
-  }
-  return "encouraging";
-}
+type SpeechChunk = {
+  text: string;
+  tone: FuelTone;
+  pauseAfterMs: number;
+};
 
-function cleanSpeechText(raw: string): string {
+let activeToken = 0;
+let currentAudio: HTMLAudioElement | null = null;
+
+function stripMarkdownAndEmoji(raw: string): string {
   return raw
-    .replace(/[*#_`~>-]+/g, " ")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^[-*•]\s+/gm, "")
+    .replace(/\d+\.\s+/g, "")
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/[|]/g, ", ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export function stopFuelSpeech() {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+function detectChunkTone(chunk: string, isFirst: boolean): FuelTone {
+  const lower = chunk.toLowerCase();
+  if (isFirst || chunk.trim().endsWith("?")) return "hook";
+  if (
+    chunk.includes("!") ||
+    /\b(awesome|great|love that|spark|win|bold|amazing)\b/i.test(lower)
+  ) {
+    return "excited";
   }
+  if (/\b(worry|slow|pressure|step by step|easy|start small)\b/i.test(lower)) {
+    return "gentle";
+  }
+  return "mentor";
 }
 
-export function speakFuelReply(
-  replyText: string,
-  options?: { emotion?: FuelEmotion; enabled?: boolean }
-) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  if (options?.enabled === false) return;
+function buildConversationalChunks(replyText: string): SpeechChunk[] {
+  const clean = stripMarkdownAndEmoji(replyText);
+  if (!clean) return [];
 
-  const cleaned = cleanSpeechText(replyText);
-  if (!cleaned) return;
+  const rawSentences = clean
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  window.speechSynthesis.cancel();
+  const pieces: string[] = [];
+  for (const sentence of rawSentences) {
+    if (sentence.length <= 125) {
+      pieces.push(sentence);
+    } else {
+      const clauses = sentence
+        .split(/,\s+|;\s+|\s+—\s+|\s+-\s+/)
+        .map((c) => c.trim())
+        .filter(Boolean);
+      let buf = "";
+      for (const c of clauses) {
+        if (!buf) {
+          buf = c;
+        } else if ((buf + ", " + c).length <= 125) {
+          buf += ", " + c;
+        } else {
+          pieces.push(buf);
+          buf = c;
+        }
+      }
+      if (buf) pieces.push(buf);
+    }
+  }
 
-  const emotion = options?.emotion ?? detectFuelEmotion(replyText);
-  const utterance = new SpeechSynthesisUtterance(cleaned);
+  return pieces.slice(0, 7).map((part, idx) => {
+    const tone = detectChunkTone(part, idx === 0);
+    const endsWithQuestion = part.trim().endsWith("?");
+    const pauseAfterMs = endsWithQuestion ? 340 : tone === "gentle" ? 300 : 210;
+    return { text: part, tone, pauseAfterMs };
+  });
+}
 
-  if (emotion === "excited") {
-    utterance.rate = 1.03;
-    utterance.pitch = 1.18;
-    utterance.volume = 1;
-  } else if (emotion === "focused") {
-    utterance.rate = 0.96;
-    utterance.pitch = 1.04;
-    utterance.volume = 1;
-  } else if (emotion === "calm") {
-    utterance.rate = 0.9;
-    utterance.pitch = 1.08;
-    utterance.volume = 0.95;
+function applyToneToUtterance(u: SpeechSynthesisUtterance, tone: FuelTone) {
+  if (tone === "hook") {
+    u.rate = 0.96;
+    u.pitch = 1.14;
+    u.volume = 1;
+  } else if (tone === "excited") {
+    u.rate = 1.01;
+    u.pitch = 1.16;
+    u.volume = 1;
+  } else if (tone === "gentle") {
+    u.rate = 0.88;
+    u.pitch = 1.05;
+    u.volume = 0.94;
   } else {
-    utterance.rate = 0.98;
-    utterance.pitch = 1.12;
-    utterance.volume = 1;
+    u.rate = 0.93;
+    u.pitch = 1.08;
+    u.volume = 0.98;
   }
 
   const voices = window.speechSynthesis.getVoices();
-  const preferredVoice =
+  const preferred =
     voices.find((v) =>
-      /female|zira|samantha|heera|neerja|priya|google uk english female/i.test(v.name)
-    ) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+      /natural|neural|aria|jenny|sonia|samantha|zira|neerja|heera/i.test(v.name)
+    ) ||
+    voices.find((v) => /female/i.test(v.name)) ||
+    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
 
-  if (preferredVoice) {
-    utterance.voice = preferredVoice;
-    utterance.lang = preferredVoice.lang;
+  if (preferred) {
+    u.voice = preferred;
+    u.lang = preferred.lang;
   } else {
-    utterance.lang = "en-IN";
+    u.lang = "en-IN";
+  }
+}
+
+export function stopFuelSpeech() {
+  activeToken += 1;
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch {}
+    currentAudio = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {}
+  }
+}
+
+function speakChunksWithBrowser(chunks: SpeechChunk[], token: number) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+  let i = 0;
+
+  const next = () => {
+    if (token !== activeToken || i >= chunks.length) return;
+    const item = chunks[i++];
+
+    const u = new SpeechSynthesisUtterance(item.text);
+    applyToneToUtterance(u, item.tone);
+
+    u.onend = () => {
+      if (token !== activeToken) return;
+      setTimeout(next, item.pauseAfterMs);
+    };
+
+    u.onerror = () => {
+      if (token !== activeToken) return;
+      setTimeout(next, 150);
+    };
+
+    try {
+      window.speechSynthesis.speak(u);
+    } catch {
+      setTimeout(next, 150);
+    }
+  };
+
+  next();
+}
+
+export async function speakFuelReply(
+  replyText: string,
+  options?: { enabled?: boolean; tone?: FuelTone; emotion?: FuelTone }
+) {
+  if (options?.enabled === false) return;
+  stopFuelSpeech();
+
+  const myToken = activeToken;
+  const chunks = buildConversationalChunks(replyText);
+  if (chunks.length === 0) return;
+
+  const spokenScript = chunks.map((c) => c.text).join(" ");
+  const requestedTone = options?.tone ?? options?.emotion ?? chunks[0].tone;
+
+  try {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: spokenScript,
+        tone: requestedTone,
+      }),
+    });
+
+    if (res.ok && myToken === activeToken) {
+      const blob = await res.blob();
+      if (blob.size > 0 && myToken === activeToken) {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) currentAudio = null;
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (currentAudio === audio) currentAudio = null;
+          if (myToken === activeToken) speakChunksWithBrowser(chunks, myToken);
+        };
+        await audio.play();
+        return;
+      }
+    }
+  } catch {
+    // Fallback to chunked browser speech
   }
 
-  window.speechSynthesis.speak(utterance);
+  if (myToken === activeToken) {
+    speakChunksWithBrowser(chunks, myToken);
+  }
 }

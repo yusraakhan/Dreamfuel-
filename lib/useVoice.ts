@@ -1,37 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export function useVoice(onResult: (transcript: string) => void) {
   const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
 
   const supported =
     typeof window !== "undefined" &&
-    Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
-  function start(lang = "en-IN") {
-    if (!supported) {
-      alert("Voice input works in Google Chrome or Microsoft Edge.");
-      return;
-    }
-
-    const SpeechRec =
+  function start(_lang?: string) {
+    if (!supported || listening) return;
+    const SR =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    const recognition = new SpeechRec();
-    recognition.lang = lang;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
 
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
-    recognition.onresult = (event: any) => {
-      const text = event?.results?.[0]?.[0]?.transcript;
-      if (text) onResult(text);
+    rec.onresult = (event: any) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) onResult(transcript);
     };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
 
-    recognition.start();
+    recognitionRef.current = rec;
+    setListening(true);
+    rec.start();
   }
 
-  return { start, listening, supported };
+  function stop() {
+    setListening(false);
+    try {
+      recognitionRef.current?.stop();
+    } catch {}
+  }
+
+  return { supported, listening, start, stop };
 }
