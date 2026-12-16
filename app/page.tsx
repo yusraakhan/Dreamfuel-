@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import FuelWelcome from "@/components/FuelWelcome";
 
 type VibeKey = "zero" | "weekend" | "growth";
 
@@ -166,7 +165,6 @@ export default function HomePage() {
   return (
     <main className="space-y-12 pb-16 text-[#2C2220]">
       {/* Hero Section */}
-      <FuelWelcome />
       <section className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-[#FAF6F0] px-6 py-12 text-center shadow-sm sm:py-16">
         <span className="inline-block rounded-full border border-[#A5A79B] bg-[#E8D2B5]/55 px-4 py-1.5 text-xs font-bold tracking-wide text-[#590907]">
           Passion-to-Venture Studio

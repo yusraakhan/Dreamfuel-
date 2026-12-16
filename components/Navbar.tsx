@@ -30,15 +30,17 @@ export default function Navbar() {
   useEffect(() => {
     if (!supabase) return;
 
-    supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? null);
+    supabase.auth.getUser().then((res: { data: { user: { email?: string } | null } }) => {
+      setEmail(res.data.user?.email ?? null);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setEmail(session?.user?.email ?? null);
-    });
+    } = supabase.auth.onAuthStateChange(
+      (_event: string, session: { user?: { email?: string } } | null) => {
+        setEmail(session?.user?.email ?? null);
+      }
+    );
 
     return () => subscription.unsubscribe();
   }, []);
@@ -79,6 +81,9 @@ export default function Navbar() {
           </Link>
           <Link href="/fun" className="transition hover:text-[var(--maroon)]">
             Skill Lab
+          </Link>
+          <Link href="/workspace" className="transition hover:text-[var(--maroon)]">
+            Workspace
           </Link>
           <Link href="/dashboard" className="transition hover:text-[var(--maroon)]">
             My Roadmaps
@@ -144,8 +149,14 @@ export default function Navbar() {
             <Link href="/fun" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               Skill Lab
             </Link>
+            <Link href="/workspace" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
+              Workspace
+            </Link>
             <Link href="/dashboard" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               My Roadmaps
+            </Link>
+            <Link href="/timers" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
+              Timers
             </Link>
             <Link href="/team" onClick={() => setMenuOpen(false)} className="py-1.5 hover:text-[var(--maroon)]">
               Team
