@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import FuelWelcome from "@/components/FuelWelcome";
 
 const ECOSYSTEM_FEATURES = [
   {
@@ -75,7 +74,6 @@ const TEAM_MEMBERS = [
 export default function HomePage() {
   return (
     <main className="space-y-12 pb-16 text-[#2C2220]">
-      <FuelWelcome />
 
       {/* Hero Section */}
       <section className="mx-auto max-w-5xl rounded-3xl border border-[#A5A79B]/70 bg-[#FAF6F0] px-6 py-12 text-center shadow-sm sm:py-16">
