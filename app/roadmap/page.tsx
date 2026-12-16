@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import RoadmapView from "@/components/RoadmapView";
 import MentorChat from "@/components/MentorChat";
 import WeeklyCheckin from "@/components/WeeklyCheckin";
+import OrdersTracker from "@/components/OrdersTracker";
 import { getProgress, getRoadmap, setStepDone } from "@/lib/storage";
 import { awardStepXp, BADGES } from "@/lib/gamification";
 import { supabase } from "@/lib/supabase";
@@ -144,6 +145,7 @@ function RoadmapContent() {
         </div>
       </div>
       <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
+      <OrdersTracker />
       <WeeklyCheckin saved={saved} done={done} onUpdated={handlePlanUpdated} />
       <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
     </div>
