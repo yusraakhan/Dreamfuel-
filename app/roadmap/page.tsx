@@ -11,6 +11,7 @@ import { getProgress, getRoadmap, setStepDone } from "@/lib/storage";
 import { awardStepXp, BADGES } from "@/lib/gamification";
 import { supabase } from "@/lib/supabase";
 import type { Roadmap, SavedRoadmap } from "@/lib/types";
+import SafetyChecklist from "@/components/SafetyChecklist";
 
 function RoadmapContent() {
   const id = useSearchParams().get("id");
@@ -146,6 +147,8 @@ function RoadmapContent() {
       </div>
       <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
       <OrdersTracker />
+      <OrdersTracker />
+<SafetyChecklist />
       <WeeklyCheckin saved={saved} done={done} onUpdated={handlePlanUpdated} />
       <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
     </div>
