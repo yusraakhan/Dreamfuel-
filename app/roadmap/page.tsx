@@ -147,7 +147,6 @@ function RoadmapContent() {
       </div>
       <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
       <OrdersTracker />
-      <OrdersTracker />
 <SafetyChecklist />
       <WeeklyCheckin saved={saved} done={done} onUpdated={handlePlanUpdated} />
       <MentorChat saved={saved} percent={Math.round((done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100)} />
