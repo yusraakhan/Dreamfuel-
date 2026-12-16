@@ -1,145 +1,94 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FuelMode } from "@/lib/types";
 import { speakFuelReply, stopFuelSpeech } from "@/lib/fuelVoice";
 
 type Msg = { role: "user" | "fuel"; text: string };
+
 type ChatSession = {
   id: string;
   title: string;
-  mode: FuelMode;
   messages: Msg[];
   updatedAt: string;
 };
 
 const STORAGE_KEY = "dreamfuel_ai_studio_chats_v1";
 
-const MODES: {
-  id: FuelMode;
-  label: string;
-  short: string;
-  desc: string;
-  placeholder: string;
-  starters: string[];
-}[] = [
-  {
-    id: "coach",
-    label: "🎯 Startup Coach",
-    short: "🎯",
-    desc: "Step-by-step execution, pricing, and student-friendly business guidance",
-    placeholder: "Ask Fuel anything about your idea, pricing, or next step...",
-    starters: [
-      "Give me 3 zero-investment business ideas I can start this weekend",
-      "How do I get my first 5 paying customers safely?",
-      "Help me price my handmade or digital product",
-    ],
-  },
-  {
-    id: "social",
-    label: "📱 Social Media Mgr",
-    short: "📱",
-    desc: "Scroll-stopping Reel hooks, captions, hashtags & simple shoot ideas",
-    placeholder: "Describe your product or offer for captions & Reel scripts...",
-    starters: [
-      "Write an Instagram Reel script & caption for my product",
-      "Give me 3 scroll-stopping hooks for college students",
-      "Plan a 5-day organic Instagram launch strategy",
-    ],
-  },
-  {
-    id: "competitor",
-    label: "⚔️ Competitor Intel",
-    short: "⚔️",
-    desc: "Side-by-side comparison tables & how your small brand can stand out",
-    placeholder: "Name 2–3 competitors or your niche to compare...",
-    starters: [
-      "Compare local home bakers vs big commercial bakeries",
-      "Compare custom handmade crafts vs mass-market stores",
-      "Compare student tutoring vs big ed-tech apps",
-    ],
-  },
+const STARTERS = [
+  "Give me 3 zero-investment business ideas I can start this weekend",
+  "Write an Instagram reel hook and caption to promote my skill",
+  "Compare local competitors and help me price my offer safely",
 ];
 
 export default function FloatingFuel() {
   const [open, setOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [activeId, setActiveId] = useState<string>("");
-  const [mode, setMode] = useState<FuelMode>("coach");
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(true);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed: ChatSession[] = JSON.parse(raw);
+        const parsed = JSON.parse(raw) as ChatSession[];
         if (Array.isArray(parsed) && parsed.length > 0) {
           setSessions(parsed);
           setActiveId(parsed[0].id);
-          setMode(parsed[0].mode);
         }
       }
     } catch {}
-
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-    }
-    return () => stopFuelSpeech();
   }, []);
 
-  function persist(updated: ChatSession[]) {
-    setSessions(updated);
+  function persist(next: ChatSession[]) {
+    setSessions(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated.slice(0, 25)));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, 25)));
     } catch {}
   }
 
-  function startNewChat(nextMode: FuelMode = mode) {
+  const activeSession = sessions.find((s) => s.id === activeId) ?? null;
+  const msgs = activeSession?.messages ?? [];
+
+  function startNewChat() {
     stopFuelSpeech();
-    setActiveId("");
-    setMode(nextMode);
+    setActiveId(null);
     setText("");
+    setSidebarOpen(false);
   }
 
   function selectSession(s: ChatSession) {
     stopFuelSpeech();
     setActiveId(s.id);
-    setMode(s.mode);
+    setSidebarOpen(false);
   }
 
   function deleteSession(id: string, e: React.MouseEvent) {
     e.stopPropagation();
-    const filtered = sessions.filter((s: ChatSession) => s.id !== id);
-    persist(filtered);
+    const next = sessions.filter((s) => s.id !== id);
+    persist(next);
     if (activeId === id) {
-      setActiveId(filtered[0]?.id || "");
+      setActiveId(next[0]?.id ?? null);
     }
   }
-
-  const activeSession = sessions.find((s: ChatSession) => s.id === activeId);
-  const msgs: Msg[] = activeSession?.messages || [];
-  const activeMode = MODES.find((m) => m.id === mode) || MODES[0];
 
   async function send(q: string) {
     const message = q.trim();
     if (!message || loading) return;
-
     stopFuelSpeech();
+
     const sessionId = activeId || `chat_${Date.now()}`;
     const nextMsgs: Msg[] = [...msgs, { role: "user", text: message }];
 
     const draftSession: ChatSession = {
       id: sessionId,
       title: activeSession?.title || message.slice(0, 38),
-      mode,
       messages: nextMsgs,
       updatedAt: new Date().toISOString(),
     };
 
-    const withoutCurrent = sessions.filter((s: ChatSession) => s.id !== sessionId);
+    const withoutCurrent = sessions.filter((s) => s.id !== sessionId);
     persist([draftSession, ...withoutCurrent]);
     setActiveId(sessionId);
     setText("");
@@ -151,11 +100,13 @@ export default function FloatingFuel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message,
-          mode,
+          mode: "coach",
           history: msgs.slice(-6),
-          summary: "Student using DreamFuel AI Growth Studio.",
+          summary:
+            "Student using Fuel — Dreamfuel's unified AI Startup Coach, Social Media Manager, and Competitor Analyst.",
         }),
       });
+
       const data = await res.json();
       const replyText = res.ok
         ? data.reply
@@ -167,7 +118,6 @@ export default function FloatingFuel() {
         updatedAt: new Date().toISOString(),
       };
       persist([completedSession, ...withoutCurrent]);
-      speakFuelReply(replyText, { enabled: voiceOn });
     } catch {
       const errText = "Network hiccup—please try sending your message again.";
       const errSession: ChatSession = {
@@ -175,7 +125,6 @@ export default function FloatingFuel() {
         messages: [...nextMsgs, { role: "fuel", text: errText }],
       };
       persist([errSession, ...withoutCurrent]);
-      speakFuelReply(errText, { tone: "gentle", enabled: voiceOn });
     } finally {
       setLoading(false);
     }
@@ -193,13 +142,27 @@ export default function FloatingFuel() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[88vh] w-full max-w-5xl overflow-hidden rounded-3xl border-2 border-[#590907] bg-white shadow-2xl"
+            className="relative flex h-[88vh] w-full max-w-5xl overflow-hidden rounded-3xl border-2 border-[#590907] bg-white shadow-2xl"
           >
+            {/* ChatGPT/Gemini-Style Hamburger Drawer (with + New Chat & History) */}
             {sidebarOpen && (
-              <aside className="hidden w-64 shrink-0 flex-col border-r border-[#A5A79B]/60 bg-[#FAF6F0] p-3 md:flex">
+              <aside className="absolute inset-y-0 left-0 z-20 flex w-64 shrink-0 flex-col border-r border-[#A5A79B]/60 bg-[#FAF6F0] p-3 shadow-xl md:static md:shadow-none">
+                <div className="mb-3 flex items-center justify-between md:hidden">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#590907]">
+                    Fuel Chats
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen(false)}
+                    className="rounded-lg px-2 py-1 text-xs font-bold text-[#590907]"
+                  >
+                    ✕
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => startNewChat(mode)}
+                  onClick={startNewChat}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#590907] px-4 py-2.5 text-xs font-extrabold text-[#FAF6F0] shadow transition hover:bg-[#3E0605]"
                 >
                   + New Chat
@@ -215,8 +178,7 @@ export default function FloatingFuel() {
                       Your conversations save here automatically.
                     </p>
                   )}
-                  {sessions.map((s: ChatSession) => {
-                    const mObj = MODES.find((m) => m.id === s.mode);
+                  {sessions.map((s) => {
                     const isCurrent = s.id === activeId;
                     return (
                       <div
@@ -228,14 +190,12 @@ export default function FloatingFuel() {
                             : "text-[#2C2220] hover:bg-[#E8D2B5]/35"
                         }`}
                       >
-                        <span className="truncate">
-                          {mObj?.short} {s.title}
-                        </span>
+                        <span className="truncate">🔥 {s.title}</span>
                         <button
                           type="button"
                           onClick={(e) => deleteSession(s.id, e)}
                           title="Delete chat"
-                          className="opacity-0 text-[#590907] hover:opacity-100 group-hover:opacity-75"
+                          className="text-[#590907] opacity-0 hover:opacity-100 group-hover:opacity-75"
                         >
                           ✕
                         </button>
@@ -246,6 +206,7 @@ export default function FloatingFuel() {
               </aside>
             )}
 
+            {/* Main Chat Area */}
             <div className="flex flex-1 flex-col overflow-hidden">
               <div className="bg-[#590907] p-4 text-[#FAF6F0] sm:p-5">
                 <div className="flex items-center justify-between gap-2">
@@ -253,83 +214,50 @@ export default function FloatingFuel() {
                     <button
                       type="button"
                       onClick={() => setSidebarOpen(!sidebarOpen)}
-                      title="Toggle chat history"
-                      className="hidden rounded-xl border border-[#E8D2B5]/40 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-[#FAF6F0] hover:bg-white/20 md:inline-block"
+                      title="Menu & New Chat"
+                      aria-label="Toggle chat menu"
+                      className="rounded-xl border border-[#E8D2B5]/40 bg-white/10 px-3 py-1.5 text-sm font-bold text-[#FAF6F0] hover:bg-white/20"
                     >
-                      ☰ History
+                      ☰
                     </button>
                     <img
                       src="/fuel.png"
                       alt="Fuel AI Mentor"
-                      className="h-11 w-11 rounded-2xl border-2 border-[#E8D2B5] bg-white object-cover shadow"
+                      className="h-10 w-10 rounded-2xl border-2 border-[#E8D2B5] bg-white object-cover shadow"
                     />
                     <div>
                       <h3 className="font-serif text-base font-extrabold leading-tight text-[#FAF6F0] sm:text-lg">
-                        Fuel · AI Growth Studio
+                        Fuel · AI Mentor
                       </h3>
-                      <p className="text-xs text-[#E8D2B5]">{activeMode.desc}</p>
+                      <p className="text-xs text-[#E8D2B5]">
+                        Startup Coach, Social Media Manager, Competitor Analyst &amp; more
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = !voiceOn;
-                        setVoiceOn(next);
-                        if (!next) stopFuelSpeech();
-                      }}
-                      title={voiceOn ? "Mute Fuel voice" : "Unmute Fuel voice"}
-                      className="rounded-full border border-[#E8D2B5]/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FAF6F0] hover:bg-white/20"
-                    >
-                      {voiceOn ? "🔊 Voice" : "🔇 Muted"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startNewChat(mode)}
-                      className="rounded-full border border-[#E8D2B5]/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#FAF6F0] hover:bg-white/20 md:hidden"
-                    >
-                      + New
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopFuelSpeech();
-                        setOpen(false);
-                      }}
-                      className="rounded-full bg-[#E8D2B5] px-3.5 py-1.5 text-xs font-extrabold text-[#590907] hover:bg-[#FAF6F0]"
-                    >
-                      ✕ Close
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-3.5 grid grid-cols-3 gap-2 rounded-2xl border border-[#E8D2B5]/20 bg-[#3E0605] p-1.5">
-                  {MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setMode(m.id)}
-                      className={`rounded-xl py-2 text-xs font-extrabold transition sm:text-sm ${
-                        mode === m.id
-                          ? "bg-[#E8D2B5] text-[#590907] shadow-md"
-                          : "text-[#FAF6F0] hover:bg-white/10"
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopFuelSpeech();
+                      setOpen(false);
+                    }}
+                    className="rounded-full bg-[#E8D2B5] px-3.5 py-1.5 text-xs font-extrabold text-[#590907] hover:bg-[#FAF6F0]"
+                  >
+                    ✕ Close
+                  </button>
                 </div>
               </div>
 
+              {/* Messages */}
               <div className="flex-1 space-y-4 overflow-y-auto bg-[#FAF6F0] p-4 sm:p-6">
                 {msgs.length === 0 && (
                   <div className="mx-auto max-w-xl space-y-4 pt-4 text-center">
                     <div className="rounded-2xl border border-[#A5A79B]/70 bg-white p-4 text-sm text-[#2C2220] shadow-sm">
-                      You are in <strong className="text-[#590907]">{activeMode.label}</strong> mode. Pick a starter prompt or ask anything below:
+                      Ask <strong className="text-[#590907]">Fuel</strong> anything—from ₹0 startup
+                      ideas and pricing to social media captions and competitor checks:
                     </div>
                     <div className="flex flex-col gap-2">
-                      {activeMode.starters.map((s: string) => (
+                      {STARTERS.map((s) => (
                         <button
                           key={s}
                           type="button"
@@ -343,7 +271,7 @@ export default function FloatingFuel() {
                   </div>
                 )}
 
-                {msgs.map((m: Msg, i: number) => (
+                {msgs.map((m, i) => (
                   <div
                     key={i}
                     className={`rounded-2xl p-4 text-sm leading-relaxed whitespace-pre-wrap ${
@@ -356,7 +284,7 @@ export default function FloatingFuel() {
                       <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-extrabold text-[#590907]">
                         <div className="flex items-center gap-2">
                           <img src="/fuel.png" alt="Fuel" className="h-5 w-5 rounded-full bg-[#FAF6F0]" />
-                          <span>Fuel ({activeMode.label})</span>
+                          <span>Fuel</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -388,6 +316,7 @@ export default function FloatingFuel() {
                 )}
               </div>
 
+              {/* Input */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -398,7 +327,7 @@ export default function FloatingFuel() {
                 <input
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder={activeMode.placeholder}
+                  placeholder="Ask Fuel anything about your idea, social posts, or next step..."
                   maxLength={500}
                   className="flex-1 rounded-2xl border border-[#A5A79B] bg-[#FAF6F0] px-4 py-3 text-sm font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
                 />
@@ -415,6 +344,7 @@ export default function FloatingFuel() {
         </div>
       )}
 
+      {/* Floating Trigger */}
       <div className="fixed bottom-5 right-5 z-40 print:hidden">
         <button
           type="button"
@@ -424,7 +354,7 @@ export default function FloatingFuel() {
           <img src="/fuel.png" alt="Ask Fuel" className="h-14 w-14 rounded-full bg-white object-cover" />
           <div className="text-left">
             <p className="text-xs font-extrabold text-[#590907]">Ask Fuel</p>
-            <p className="text-[11px] font-semibold text-[#3D312E]">Open AI Studio</p>
+            <p className="text-[11px] font-semibold text-[#3D312E]">Open AI Mentor</p>
           </div>
         </button>
       </div>

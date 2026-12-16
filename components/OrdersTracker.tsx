@@ -2,24 +2,32 @@
 
 import { useEffect, useState } from "react";
 
-type OrderStatus = "Inquiry" | "Paid" | "Delivered";
+export type OrderStatus = "Inquiry" | "In Progress" | "Delivered" | "Paid";
 
-type OrderItem = {
+export type OrderItem = {
   id: string;
   customer: string;
   item: string;
   cost: number;
   price: number;
   status: OrderStatus;
-  createdAt: string;
+  date: string;
 };
 
 const STORAGE_KEY = "dreamfuel_orders_tracker_v1";
 
 const STATUS_NEXT: Record<OrderStatus, OrderStatus> = {
-  Inquiry: "Paid",
-  Paid: "Delivered",
-  Delivered: "Inquiry",
+  Inquiry: "In Progress",
+  "In Progress": "Delivered",
+  Delivered: "Paid",
+  Paid: "Inquiry",
+};
+
+const STATUS_STYLE: Record<OrderStatus, string> = {
+  Inquiry: "border-[#A5A79B] bg-[#FAF6F0] text-[#3D312E]",
+  "In Progress": "border-[#A5A79B] bg-[#E8D2B5]/70 text-[#590907]",
+  Delivered: "border-[#A5A79B] bg-[#E8D2B5] text-[#590907]",
+  Paid: "border-[#590907] bg-[#590907] text-[#FAF6F0]",
 };
 
 export default function OrdersTracker() {
@@ -51,17 +59,14 @@ export default function OrdersTracker() {
     e.preventDefault();
     if (!customer.trim() || !item.trim()) return;
 
-    const costNum = Math.max(0, Number(cost) || 0);
-    const priceNum = Math.max(0, Number(price) || 0);
-
     const newOrder: OrderItem = {
       id: `ord_${Date.now()}`,
       customer: customer.trim(),
       item: item.trim(),
-      cost: costNum,
-      price: priceNum,
+      cost: Math.max(0, Number(cost) || 0),
+      price: Math.max(0, Number(price) || 0),
       status,
-      createdAt: new Date().toLocaleDateString("en-IN", {
+      date: new Date().toLocaleDateString("en-IN", {
         day: "numeric",
         month: "short",
       }),
@@ -82,77 +87,59 @@ export default function OrdersTracker() {
     saveOrders(updated);
   }
 
-  function deleteOrder(id: string) {
+  function removeOrder(id: string) {
     saveOrders(orders.filter((o) => o.id !== id));
   }
 
-  // Confirmed orders (Paid or Delivered) count towards real revenue & milestone
-  const confirmed = orders.filter(
+  const confirmedOrders = orders.filter(
     (o) => o.status === "Paid" || o.status === "Delivered"
   );
-  const totalRevenue = confirmed.reduce((sum, o) => sum + o.price, 0);
-  const totalCost = confirmed.reduce((sum, o) => sum + o.cost, 0);
+  const totalRevenue = confirmedOrders.reduce((acc, o) => acc + o.price, 0);
+  const totalCost = confirmedOrders.reduce((acc, o) => acc + o.cost, 0);
   const netProfit = totalRevenue - totalCost;
-
-  const milestoneCount = Math.min(3, confirmed.length);
-  const milestonePct = Math.round((milestoneCount / 3) * 100);
+  const milestoneCount = Math.min(3, confirmedOrders.length);
 
   return (
-    <section className="rounded-3xl border-2 border-[#590907]/20 bg-white p-5 shadow-sm sm:p-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <section className="rounded-3xl border border-[#A5A79B]/70 bg-white p-6 shadow-sm space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A5A79B]/40 pb-4">
         <div>
-          <span className="inline-block rounded-full bg-[#E8D2B5]/70 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#590907]">
-            Real-World Traction · Mini-CRM
+          <span className="inline-block rounded-full border border-[#A5A79B] bg-[#E8D2B5]/55 px-3 py-0.5 text-xs font-bold text-[#590907]">
+            Live Execution Tracker
           </span>
           <h2 className="mt-1.5 font-serif text-xl font-extrabold text-[#590907]">
-            First-Orders & Profit Tracker
+            First-Orders &amp; Profit Tracker
           </h2>
           <p className="text-xs text-[#3D312E]">
-            Validate your first 3 paying orders and track real profit in ₹.
+            Log every inquiry, sample, and sale. Click any status badge to advance it.
           </p>
         </div>
 
-        {/* 3-Order Milestone Pill */}
-        <div className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-2.5 text-left sm:text-right">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#3D312E]">
-            First 3 Paying Orders
+        <div className="rounded-2xl border border-[#A5A79B] bg-[#FAF6F0] px-4 py-2 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#3D312E]">
+            First 3 Orders Goal
           </p>
-          <p className="text-base font-extrabold text-[#590907]">
-            {milestoneCount} / 3 Validated{" "}
-            {milestoneCount === 3 ? "🎉" : ""}
+          <p className="text-lg font-extrabold text-[#590907]">
+            {milestoneCount} / 3 {milestoneCount === 3 ? "🎉" : ""}
           </p>
-          <div className="mt-1.5 h-2 w-36 overflow-hidden rounded-full bg-[#E8D2B5]/60">
-            <div
-              className="h-full rounded-full bg-[#590907] transition-all duration-300"
-              style={{ width: `${milestonePct}%` }}
-            />
-          </div>
         </div>
       </div>
 
-      {/* Live Profit Summary */}
-      <div className="mt-5 grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-[#A5A79B]/50 bg-[#FAF6F0] p-3.5">
-          <p className="text-[11px] font-bold uppercase text-[#3D312E]">
-            Revenue (Paid)
-          </p>
-          <p className="mt-1 text-lg font-extrabold text-[#2C2220]">
+      {/* Summary Stats */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] p-3 text-center">
+          <p className="text-xs font-semibold text-[#3D312E]">Confirmed Revenue</p>
+          <p className="mt-1 text-lg font-extrabold text-[#590907]">
             ₹{totalRevenue.toLocaleString("en-IN")}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#A5A79B]/50 bg-[#FAF6F0] p-3.5">
-          <p className="text-[11px] font-bold uppercase text-[#3D312E]">
-            Total Cost
-          </p>
+        <div className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] p-3 text-center">
+          <p className="text-xs font-semibold text-[#3D312E]">Material Cost</p>
           <p className="mt-1 text-lg font-extrabold text-[#2C2220]">
             ₹{totalCost.toLocaleString("en-IN")}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#590907]/30 bg-[#E8D2B5]/45 p-3.5">
-          <p className="text-[11px] font-bold uppercase text-[#590907]">
-            Net Profit
-          </p>
+        <div className="rounded-2xl border border-[#A5A79B] bg-[#E8D2B5]/45 p-3 text-center">
+          <p className="text-xs font-semibold text-[#590907]">Net Profit</p>
           <p className="mt-1 text-lg font-extrabold text-[#590907]">
             ₹{netProfit.toLocaleString("en-IN")}
           </p>
@@ -160,118 +147,89 @@ export default function OrdersTracker() {
       </div>
 
       {/* Add Order Form */}
-      <form
-        onSubmit={addOrder}
-        className="mt-5 grid grid-cols-1 gap-2.5 rounded-2xl border border-[#A5A79B]/50 bg-[#FAF6F0] p-3.5 sm:grid-cols-6"
-      >
+      <form onSubmit={addOrder} className="grid gap-2.5 sm:grid-cols-5">
         <input
-          type="text"
           value={customer}
           onChange={(e) => setCustomer(e.target.value)}
-          placeholder="Customer name"
+          placeholder="Customer / Friend"
           required
-          className="rounded-xl border border-[#A5A79B] bg-white px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none sm:col-span-2"
+          className="rounded-xl border border-[#A5A79B] bg-[#FAF6F0] px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
         />
         <input
-          type="text"
           value={item}
           onChange={(e) => setItem(e.target.value)}
-          placeholder="Item / Service"
+          placeholder="Product / Service"
           required
-          className="rounded-xl border border-[#A5A79B] bg-white px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none sm:col-span-2"
+          className="rounded-xl border border-[#A5A79B] bg-[#FAF6F0] px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
         />
         <input
           type="number"
-          min="0"
+          min={0}
           value={cost}
           onChange={(e) => setCost(e.target.value)}
-          placeholder="Cost ₹"
-          className="rounded-xl border border-[#A5A79B] bg-white px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
+          placeholder="Cost (₹)"
+          className="rounded-xl border border-[#A5A79B] bg-[#FAF6F0] px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
         />
         <input
           type="number"
-          min="0"
+          min={0}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="Price ₹"
-          className="rounded-xl border border-[#A5A79B] bg-white px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
+          placeholder="Selling Price (₹)"
+          className="rounded-xl border border-[#A5A79B] bg-[#FAF6F0] px-3 py-2 text-xs font-medium text-[#2C2220] focus:border-[#590907] focus:outline-none"
         />
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value as OrderStatus)}
-          className="rounded-xl border border-[#A5A79B] bg-white px-3 py-2 text-xs font-bold text-[#2C2220] focus:border-[#590907] focus:outline-none sm:col-span-2"
-        >
-          <option value="Inquiry">Status: Inquiry</option>
-          <option value="Paid">Status: Paid</option>
-          <option value="Delivered">Status: Delivered</option>
-        </select>
         <button
           type="submit"
-          className="rounded-xl bg-[#590907] px-4 py-2 text-xs font-extrabold text-[#FAF6F0] shadow transition hover:bg-[#3E0605] sm:col-span-4"
+          className="rounded-xl bg-[#590907] px-4 py-2 text-xs font-extrabold text-[#FAF6F0] transition hover:bg-[#3E0605]"
         >
           + Log Order
         </button>
       </form>
 
-      {/* Orders List */}
-      <div className="mt-4 space-y-2">
-        {orders.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#A5A79B] bg-[#FAF6F0]/60 p-4 text-center text-xs text-[#3D312E]">
-            No orders logged yet. Add your first inquiry or paying customer above to start tracking profit.
-          </p>
-        ) : (
-          orders.map((o) => {
-            const profit = o.price - o.cost;
-            return (
-              <div
-                key={o.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#A5A79B]/60 bg-white px-4 py-3 text-xs shadow-sm"
-              >
-                <div>
-                  <p className="font-extrabold text-[#2C2220]">
-                    {o.customer}{" "}
-                    <span className="font-medium text-[#3D312E]">
-                      · {o.item}
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#3D312E]">
-                    Cost: ₹{o.cost} · Price: ₹{o.price} ·{" "}
-                    <strong className="text-[#590907]">
-                      Profit: ₹{profit}
-                    </strong>{" "}
-                    · {o.createdAt}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => cycleStatus(o.id)}
-                    title="Click to update status"
-                    className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                      o.status === "Delivered"
-                        ? "bg-[#590907] text-[#FAF6F0]"
-                        : o.status === "Paid"
-                        ? "bg-[#E8D2B5] text-[#590907]"
-                        : "border border-[#A5A79B] bg-[#FAF6F0] text-[#3D312E]"
-                    }`}
-                  >
-                    {o.status} ↻
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteOrder(o.id)}
-                    title="Delete order"
-                    className="rounded-lg px-2 py-1 text-[#590907]/70 hover:bg-[#FAF6F0] hover:text-[#590907]"
-                  >
-                    ✕
-                  </button>
-                </div>
+      {/* Order Rows */}
+      {orders.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#A5A79B] bg-[#FAF6F0] p-6 text-center text-xs text-[#3D312E]">
+          No orders logged yet. Add your first inquiry or test sale above!
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {orders.map((o) => (
+            <div
+              key={o.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-3 text-xs"
+            >
+              <div>
+                <p className="font-bold text-[#590907]">
+                  {o.item} <span className="font-normal text-[#3D312E]">for {o.customer}</span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#3D312E]">
+                  {o.date} · Cost ₹{o.cost} · Price ₹{o.price} ·{" "}
+                  <strong className="text-[#590907]">
+                    Profit ₹{o.price - o.cost}
+                  </strong>
+                </p>
               </div>
-            );
-          })
-        )}
-      </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => cycleStatus(o.id)}
+                  className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${STATUS_STYLE[o.status]}`}
+                >
+                  {o.status}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeOrder(o.id)}
+                  title="Remove order"
+                  className="rounded-lg px-2 py-1 text-[#3D312E] hover:bg-white hover:text-[#590907]"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

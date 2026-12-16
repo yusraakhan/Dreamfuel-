@@ -4,49 +4,55 @@ import { useEffect, useState } from "react";
 
 type SafetyItem = {
   id: string;
-  emoji: string;
-  title: string;
-  desc: string;
-  tag: string;
+  category: string;
+  label: string;
+  detail: string;
 };
 
 const STORAGE_KEY = "dreamfuel_safety_checklist_v1";
 
 const SAFETY_ITEMS: SafetyItem[] = [
   {
-    id: "upi",
-    emoji: "💳",
-    title: "Guardian-Approved UPI & Payments",
-    desc: "Receive payments through a parent or guardian's approved UPI/bank account. Never share OTPs, PINs, or scan unknown QR codes to 'receive' money.",
-    tag: "Money Safety",
+    id: "parent_approval",
+    category: "Guardian & Legal",
+    label: "Parent or guardian aware of my venture",
+    detail: "Shared my idea, pricing, and weekly hours with a parent or trusted guardian.",
   },
   {
-    id: "privacy",
-    emoji: "🔒",
-    title: "Privacy Shield on Bios & Flyers",
-    desc: "Keep your home address, private phone number, and daily school/college timings off Instagram bios, WhatsApp catalogs, and public posters.",
-    tag: "Digital Privacy",
+    id: "safe_payment",
+    category: "Payments",
+    label: "Guardian-approved payment method",
+    detail: "Using a parent/guardian's approved UPI/bank account instead of personal risky links.",
   },
   {
-    id: "delivery",
-    emoji: "🤝",
-    title: "Safe Pickup & Handover",
-    desc: "Hand over orders only at trusted campus/public spots with a friend or guardian, or use verified local delivery partners.",
-    tag: "Physical Safety",
+    id: "no_otp_scam",
+    category: "Payments",
+    label: "Zero-scam payment hygiene",
+    detail: "Never share OTPs, UPI PINs, or scan QR codes to 'receive' money.",
   },
   {
-    id: "fssai",
-    emoji: "🧁",
-    title: "Hygiene & FSSAI Check (Food / Baking)",
-    desc: "If selling homemade food or bakes, maintain clean prep, clearly list allergens (nuts, dairy), and review basic FSSAI registration rules before scaling.",
-    tag: "Food & Legal",
+    id: "privacy_address",
+    category: "Privacy",
+    label: "Home address & personal phone kept private",
+    detail: "Taking orders via Google Forms or a dedicated business channel without posting home details.",
   },
   {
-    id: "terms",
-    emoji: "🧾",
-    title: "Clear Pricing & Order Confirmation",
-    desc: "Confirm total price, delivery charges, and advance/cancellation terms politely in chat before starting any custom order.",
-    tag: "Smart Business",
+    id: "safe_handoff",
+    category: "Delivery",
+    label: "Public or accompanied order handoffs",
+    detail: "Delivering at school/college campus, public spots, or via courier—never meeting strangers alone.",
+  },
+  {
+    id: "zero_capital_test",
+    category: "Budget",
+    label: "Pre-order / ₹0 validation first",
+    detail: "Validating demand before spending money on bulk materials or packaging.",
+  },
+  {
+    id: "study_balance",
+    category: "Wellbeing",
+    label: "Exam & study hours protected",
+    detail: "Keeping venture hours within a balanced weekly schedule without skipping classes.",
   },
 ];
 
@@ -58,7 +64,9 @@ export default function SafetyChecklist() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setChecked(parsed);
+        if (Array.isArray(parsed)) {
+          setChecked(parsed.filter((item) => typeof item === "string"));
+        }
       }
     } catch {}
   }, []);
@@ -73,84 +81,91 @@ export default function SafetyChecklist() {
     } catch {}
   }
 
-  const total = SAFETY_ITEMS.length;
-  const doneCount = checked.length;
-  const pct = Math.round((doneCount / total) * 100);
-  const allReady = doneCount === total;
+  function resetAll() {
+    setChecked([]);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    } catch {}
+  }
+
+  const percent = Math.round((checked.length / SAFETY_ITEMS.length) * 100);
 
   return (
-    <section className="rounded-3xl border-2 border-[#590907]/20 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+    <section className="rounded-3xl border border-[#A5A79B]/70 bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A5A79B]/50 pb-4">
         <div>
-          <span className="inline-block rounded-full bg-[#E8D2B5]/70 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#590907]">
-            🛡️ Youth-First Guardrails
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#590907]">
+            Pre-Launch Verification
           </span>
-          <h2 className="mt-1.5 font-serif text-xl font-extrabold text-[#590907]">
-            ✨ Under-18 Launch Safety Checklist
+          <h2 className="font-serif text-xl font-extrabold text-[#590907]">
+            Under-18 Launch Safety Checklist
           </h2>
-          <p className="text-xs text-[#3D312E]">
-            Complete these 5 quick safety checks before taking your first public order.
+          <p className="mt-1 text-xs text-[#3D312E]">
+            Check off each guardrail before taking your first public orders.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-2.5 text-left sm:text-right">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#3D312E]">
-            Safety Readiness
-          </p>
-          <p className="text-base font-extrabold text-[#590907]">
-            {allReady ? "Launch-Safe Verified 🛡️✨" : `${doneCount} / ${total} Checked`}
-          </p>
-          <div className="mt-1.5 h-2 w-40 overflow-hidden rounded-full bg-[#E8D2B5]/60">
-            <div
-              className="h-full rounded-full bg-[#590907] transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
+        <div className="flex items-center gap-3">
+          <div className="rounded-2xl border border-[#A5A79B]/60 bg-[#FAF6F0] px-4 py-2 text-right">
+            <p className="text-[11px] font-bold text-[#3D312E]">Readiness</p>
+            <p className="text-sm font-extrabold text-[#590907]">
+              {checked.length} / {SAFETY_ITEMS.length} ({percent}%)
+            </p>
           </div>
+          {checked.length > 0 && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="rounded-xl border border-[#A5A79B] bg-[#FAF6F0] px-3 py-2 text-xs font-bold text-[#3D312E] hover:border-[#590907] hover:text-[#590907]"
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="mt-5 space-y-2.5">
+      {/* Progress Bar */}
+      <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#FAF6F0]">
+        <div
+          className="h-full rounded-full bg-[#590907] transition-all duration-300"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+
+      <div className="mt-5 space-y-3">
         {SAFETY_ITEMS.map((item) => {
           const isDone = checked.includes(item.id);
           return (
-            <button
+            <label
               key={item.id}
-              type="button"
-              onClick={() => toggleItem(item.id)}
-              className={`flex w-full items-start gap-3.5 rounded-2xl border p-4 text-left transition ${
+              className={`flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition ${
                 isDone
-                  ? "border-[#590907]/40 bg-[#E8D2B5]/35 shadow-sm"
-                  : "border-[#A5A79B]/60 bg-[#FAF6F0]/70 hover:border-[#590907]/40 hover:bg-[#FAF6F0]"
+                  ? "border-[#590907] bg-[#E8D2B5]/35"
+                  : "border-[#A5A79B]/60 bg-[#FAF6F0] hover:border-[#590907]"
               }`}
             >
-              <span
-                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs font-extrabold transition ${
-                  isDone
-                    ? "border-[#590907] bg-[#590907] text-[#FAF6F0]"
-                    : "border-[#A5A79B] bg-white text-transparent"
-                }`}
-              >
-                ✓
-              </span>
-
+              <input
+                type="checkbox"
+                checked={isDone}
+                onChange={() => toggleItem(item.id)}
+                className="mt-1 h-4 w-4 accent-[#590907]"
+              />
               <div className="flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-[#E8D2B5]/70 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#590907]">
+                    {item.category}
+                  </span>
+                  <span
                     className={`text-sm font-extrabold ${
-                      isDone ? "text-[#590907] line-through opacity-85" : "text-[#2C2220]"
+                      isDone ? "text-[#590907] line-through opacity-80" : "text-[#2C2220]"
                     }`}
                   >
-                    {item.emoji} {item.title}
-                  </p>
-                  <span className="rounded-full border border-[#A5A79B]/50 bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#590907]">
-                    {item.tag}
+                    {item.label}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#3D312E]">
-                  {item.desc}
-                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#3D312E]">{item.detail}</p>
               </div>
-            </button>
+            </label>
           );
         })}
       </div>

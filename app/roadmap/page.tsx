@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import RoadmapView from "@/components/RoadmapView";
+import PitchSnapshot from "@/components/PitchSnapshot";
 import MentorChat from "@/components/MentorChat";
 import WeeklyCheckin from "@/components/WeeklyCheckin";
 import OrdersTracker from "@/components/OrdersTracker";
@@ -145,6 +146,12 @@ function RoadmapContent() {
           <Link href="/onboarding" className="btn-secondary">New roadmap</Link>
         </div>
       </div>
+      <PitchSnapshot
+        saved={saved}
+        percent={Math.round(
+          (done.length / Math.max(saved.result.action_roadmap.length, 1)) * 100
+        )}
+      />
       <RoadmapView roadmap={saved.result} done={done} onToggle={toggle} input={saved.input} />
       <OrdersTracker />
 <SafetyChecklist />
