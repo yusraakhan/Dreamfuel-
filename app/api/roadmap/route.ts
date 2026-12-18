@@ -51,9 +51,7 @@ export async function POST(req: Request) {
   const checked = validateInput(body);
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
 
-  const ai = apiKey.startsWith("AQ.")
-    ? new GoogleGenAI({ vertexai: true, apiKey })
-    : new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey });
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   const modelsToTry = Array.from(new Set([primaryModel, "gemini-2.5-flash"]));
