@@ -26,7 +26,7 @@ function parseJson(text: string): unknown {
 const ALLOWED_LANGS = new Set(["English", "Hinglish", "Hindi", "Urdu"]);
 
 export async function POST(req: Request) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json(
       { error: "Server is missing GEMINI_API_KEY. Add it to .env.local and restart." },
@@ -51,8 +51,11 @@ export async function POST(req: Request) {
   const checked = validateInput(body);
   if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
 
-  const ai = new GoogleGenAI({ apiKey });
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const ai = apiKey.startsWith("AQ.")
+    ? new GoogleGenAI({ vertexai: true, apiKey })
+    : new GoogleGenAI({ apiKey });
+
+  const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
   const modelsToTry = Array.from(new Set([primaryModel, "gemini-2.5-flash"]));
 
   const basePrompt = buildPrompt(checked.data);
@@ -103,7 +106,11 @@ export async function POST(req: Request) {
       }
       if (err?.status === 400 || err?.status === 403 || err?.status === 404) {
         return NextResponse.json(
-          { error: "AI configuration problem. Check GEMINI_API_KEY and GEMINI_MODEL." },
+          {
+            error: `AI configuration problem (${err?.status}): ${
+              err?.message || "Check GEMINI_API_KEY and GEMINI_MODEL."
+            }`,
+          },
           { status: 500 }
         );
       }
